@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>欢迎 · 本地网站原型</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: rgba(255, 255, 255, 0.06);
+      --panel-solid: #1b1f27;
+      --text: #f2f4f8;
+      --muted: #9aa3b2;
+      --line: rgba(255, 255, 255, 0.1);
+      --accent: #7c8cff;
+      --accent-2: #b49bff;
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 75% 18%, rgba(124, 140, 255, 0.22), transparent 34%),
+        radial-gradient(circle at 18% 82%, rgba(180, 155, 255, 0.16), transparent 32%),
+        linear-gradient(180deg, #12151c 0%, #0f1115 100%);
+    }
+
+    .bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
+    }
+
+    .bg::after {
+      content: "";
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      right: -120px;
+      top: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,140,255,0.18), transparent 68%);
+      filter: blur(20px);
+    }
+
+    .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    header { display: flex; align-items: center; justify-content: space-between; padding: 28px 48px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 21px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 13px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; }
+    .nav { display: flex; gap: 28px; color: var(--muted); font-size: 15px; }
+    .nav a { color: inherit; text-decoration: none; }
+    .nav a:hover { color: var(--text); }
+
+    .hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 24px 70px; max-width: 960px; margin: 0 auto; }
+    .tag { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 13px; margin-bottom: 26px; }
+    h1 { font-size: clamp(36px, 5.6vw, 62px); line-height: 1.12; letter-spacing: -1.5px; margin-bottom: 20px; }
+    h1 .gradient { background: linear-gradient(135deg, #d8deff, var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--muted); font-size: 18px; line-height: 1.8; max-width: 620px; margin-bottom: 34px; }
+    .actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .btn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 16px; padding: 14px 24px; font-size: 15px; cursor: pointer; }
+    a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; font-weight: 700; }
+    .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; margin-top: 56px; }
+    .note { margin-top: 30px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 860px) {
+      header { padding: 22px 24px; }
+      .nav { display: none; }
+      .options { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site-ui.css">
+  <script defer src="assets/site-ui.js"></script>
+</head>
+<body>
+  <div class="bg" data-pointer-bg aria-hidden="true"><div class="pointer-light"></div></div>
+
+  <div class="page">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <span>Web App</span>
+      </div>
+      <nav class="nav">
+        <a href="#home">首页</a>
+        <a href="#features">公告</a>
+        <a href="#plan">方案</a>
+      </nav>
+      <div class="header-actions">
+        <div class="uv-radio-group" role="radiogroup" aria-label="网站语言">
+          <input type="radio" name="site-language" id="uv-silver" value="en" />
+          <label for="uv-silver" lang="en">English</label>
+          <input type="radio" name="site-language" id="uv-gold" value="zh-CN" checked />
+          <label for="uv-gold" lang="zh-CN">简体中文</label>
+          <input type="radio" name="site-language" id="uv-platinum" value="zh-TW" />
+          <label for="uv-platinum" lang="zh-TW">繁體中文</label>
+          <div class="uv-glider" aria-hidden="true"></div>
+        </div>
+        <a class="btn primary" href="login.html">登录</a>
+      </div>
+    </header>
+
+    <main class="hero" id="home" tabindex="-1">
+      <div class="tag">本地电脑部署 · 网页原型</div>
+      <h1>欢迎使用你的<br /><span class="gradient">本地网站</span></h1>
+      <p class="lead">从这里进入你的本地网站。当前 Pages 版本为静态预览，注册、登录和数据库功能需要后端服务支持。</p>
+
+      <div class="actions">
+        <a class="btn primary" href="dashboard.html">进入系统</a>
+        <div class="home-platforms">
+          <div class="social-bar" role="group" aria-label="第三方平台链接">
+            <span class="social-label">第三方平台</span>
+            <a class="social-link" href="https://www.douyin.com/" target="_blank" rel="noopener noreferrer" aria-label="抖音"><img src="assets/icon.png" alt="抖音" /></a>
+            <a class="social-link" href="https://www.kuaishou.com/" target="_blank" rel="noopener noreferrer" aria-label="快手"><img src="assets/icon.png" alt="快手" /></a>
+            <a class="social-link" href="https://www.xiaohongshu.com/" target="_blank" rel="noopener noreferrer" aria-label="小红书"><img src="assets/icon.png" alt="小红书" /></a>
+            <a class="social-link" href="https://www.bilibili.com/" target="_blank" rel="noopener noreferrer" aria-label="B站"><img src="assets/icon.png" alt="B站" /></a>
+          </div>
+        </div>
+      </div>
+
+      <section class="options" id="features" tabindex="-1" aria-label="网站公告">
+        <details class="uv-card">
+          <summary>
+            <span class="uv-go-corner" aria-hidden="true"><span class="uv-go-arrow">→</span></span>
+            <span class="uv-card-title">功能方向待定</span>
+            <span class="uv-small-desc">先保留通用主界面，后续再扩展网站功能。</span>
+          </summary>
+          <p class="uv-card-detail">工具、内容或工作台等业务模块还未确定。</p>
+        </details>
+        <a class="uv-card" href="login.html">
+          <span class="uv-go-corner" aria-hidden="true"><span class="uv-go-arrow">→</span></span>
+          <span class="uv-card-title">账号入口</span>
+          <span class="uv-small-desc">Pages 预览页只展示界面，真实注册登录需后端。</span>
+        </a>
+        <details class="uv-card" id="plan" tabindex="-1">
+          <summary>
+            <span class="uv-go-corner" aria-hidden="true"><span class="uv-go-arrow">→</span></span>
+            <span class="uv-card-title">本地服务器承载</span>
+            <span class="uv-small-desc">网站在本机运行时，暂不开放局域网和外网访问。</span>
+          </summary>
+          <p class="uv-card-detail">关闭启动窗口会停止服务，本机账号数据不会通过 Pages 保存。</p>
+        </details>
+      </section>
+
+      <div class="note">当前为 GitHub Pages 静态预览；其他业务模块待定。</div>
+    </main>
+  </div>
+</body>
+</html>

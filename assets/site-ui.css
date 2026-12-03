@@ -516,7 +516,7 @@
 :root[data-theme-wipe='light'] { --theme-wipe-angle: 60deg; }
 :root[data-theme-wipe='dark'] { --theme-wipe-angle: 240deg; }
 :root[data-theme-wipe]::view-transition { pointer-events: none; }
-:root[data-theme-wipe]::view-transition-group(root) { animation-duration: 1.25s; }
+:root[data-theme-wipe]::view-transition-group(root) { animation-duration: var(--theme-wipe-time, 1.25s); }
 :root[data-theme-wipe]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
@@ -526,7 +526,7 @@
   z-index: 1;
   mix-blend-mode: normal;
   mask-image: linear-gradient(var(--theme-wipe-angle), transparent var(--theme-wipe-edge), #000 calc(var(--theme-wipe-edge) + 22%));
-  animation: site-diagonal-theme 1.25s cubic-bezier(.36,.04,.28,1) both;
+  animation: site-diagonal-theme var(--theme-wipe-time, 1.25s) cubic-bezier(.36,.04,.28,1) both;
 }
 @keyframes site-diagonal-theme { from { --theme-wipe-edge: -22%; } to { --theme-wipe-edge: 100%; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -1087,7 +1087,7 @@ html:has(.studio-dialog[open]) { overflow: hidden; }
 .platform-android { --card-signal: #d7f6af; --card-panel: #415a34; --card-deep: #202e23; --card-angle: 30deg; }
 .visually-hidden-local { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .download-card-perspective { perspective: 1050px; }
-.download-card-rotor { transform-style: preserve-3d; transition: transform .72s cubic-bezier(.45,.05,.22,1); pointer-events: none; }
+.download-card-rotor { transform-style: preserve-3d; transition: transform 1.08s cubic-bezier(.45,.05,.22,1); pointer-events: none; }
 .download-card-face {
   --face-pad: clamp(9px, 7cqi, 20px);
   position: absolute;
@@ -1169,3 +1169,22 @@ html:has(.studio-dialog[open]) { overflow: hidden; }
 .social-trigger-arrow { font-size: .82em; opacity: .84; letter-spacing: 0; text-indent: 0; }
 .social-bar .social-trigger:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: inherit; }
 .social-bar:is(.is-revealed,.is-pointer-over,:has(.social-link:focus-visible)) .social-trigger { pointer-events: none; }
+
+@media (hover: hover) and (pointer: fine) { :root { --theme-time: 1150ms; --theme-wipe-time: 1.82s; } }
+.theme-switch svg { transition: transform .38s cubic-bezier(.22,1,.36,1); }
+.theme-switch:hover svg { transform: rotate(-16deg) scale(1.14); }
+.theme-switch .sun { transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .theme-switch svg { transition: none; } .theme-switch:hover svg { transform: none; } }
+.download-card-illustration .platform-symbol { box-sizing: content-box; width: 38cqi; max-width: 103px; height: auto; max-height: 78%; padding: 4cqi; border-radius: 18%; color: #15151b; background: var(--card-tile); }
+.platform-ios { --card-tile: #ffedf6; }
+.platform-windows { --card-tile: #d9f3ff; }
+.platform-android { --card-tile: #e6f5d6; }
+.studio-roadmap:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 19px; }
+.roadmap-group { padding: 14px; background: var(--archive-paper); border: 1px solid var(--archive-line); border-radius: 16px; min-width: 0; }
+.roadmap-group h3 { font-size: .95rem; }
+.studio-roadmap .roadmap-group ol { padding-top: 12px; }
+.studio-roadmap .roadmap-group li { padding: 8px; font-size: .82rem; }
+.roadmap-group--done .roadmap-index { background: #33bc9c32; }
+@media (max-width: 630px) { .studio-roadmap:not([hidden]) { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) { .studio-dialog.is-visible .roadmap-group { animation: roadmap-enter .38s cubic-bezier(.22,1,.36,1) both; } .studio-dialog.is-visible .roadmap-group + .roadmap-group { animation-delay: .07s; } }
+@keyframes roadmap-enter { from { opacity: 0; transform: translateY(8px); } }

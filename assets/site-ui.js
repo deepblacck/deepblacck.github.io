@@ -114,6 +114,12 @@ const localeRows = [
   ["版本公告","Release notes","版本公告"],
   ["关闭","Close","關閉"],
   ["打开更新文件","Open a release note","開啟更新檔案"],
+  ["已完成｜网站","Completed | Website","已完成｜網站"],
+  ["首页导航、三语和昼夜主题","Homepage navigation, three languages, and light/dark themes","首頁導覽、三語與日夜主題"],
+  ["版本公告、使用场景与预览卡","Release notes, use cases, and preview cards","版本公告、使用情境與預覽卡"],
+  ["三平台下载入口与翻面交互","Download entry points and flip cards for three platforms","三平台下載入口與翻面互動"],
+  ["本地版：登录、资料编辑与反馈草稿","Local edition: sign-in, profile editing, and feedback drafts","本機版：登入、資料編輯與回饋草稿"],
+  ["计划中｜App","Planned | App","規劃中｜App"],
   ["开发路线图","Development roadmap","開發路線圖"],
   ["计划中","Planned","規劃中"],
   ["视频：裁剪、拼接与导出","Video: trim, join and export","影片：裁剪、拼接與匯出"],
@@ -361,6 +367,10 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  { version: '2026.12.3.14', title: ['动效恢复与开发计划更新','Restored animations and updated roadmap','動畫還原與開發計畫更新'], points: [
+    ['恢复日月主题按钮和玻璃卡光斑，放慢桌面切换。','Restored the sun/moon control and glass-card motion, and slowed desktop theme changes.','還原日月主題按鈕與玻璃卡光斑，放慢桌面切換。'],
+    ['恢复本地个人页的地球星光和反馈纸条动效。','Restored the globe, twinkling stars, and feedback-envelope motion in the local profile.','還原本機個人頁的地球星光與意見回饋紙條動畫。'],
+    ['下载卡更新平台图标并放慢翻面；开发计划区分已完成和待开发。','Updated platform icons, slowed card flips, and separated completed website work from future app plans.','下載卡更新平台圖示並放慢翻面；開發計畫區分已完成與待開發。'] ] },
   { version: '2026.12.3.13', title: ['使用场景与本地个人资料','Use cases and local profile','使用情境與本機個人資料'], points: [
     ['首页新增两张毛玻璃使用场景卡。','Added two frosted-glass use-case cards to the homepage.','首頁新增兩張毛玻璃使用情境卡。'],
     ['登录后可编辑头像、昵称与生日；反馈表单会打开邮件草稿。','Edit your avatar, nickname, and birthday after signing in. The feedback form opens an email draft.','登入後可編輯頭像、暱稱與生日；意見回饋表單可開啟郵件草稿。'],

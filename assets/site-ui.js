@@ -119,6 +119,22 @@ if (platformBar) {
 
 // Site copy stays in the default language in the HTML. Capture it once so switching is reversible.
 const localeRows = [
+  ["功能进度｜App","Feature progress | App","功能進度｜App"],
+  ["以下是功能方向，不代表已经集成或发布。","These are planned features, not shipping or integrated features.","以下為功能方向，不代表已整合或發布。"],
+  ["已有参考","References collected","已有參考"],
+  ["待验证","Pending evaluation","待驗證"],
+  ["录屏与视频剪辑","Recording and video editing","錄影與影片剪輯"],
+  ["桌面录屏、多轨剪辑、转场、导出。","Desktop screen recording, multitrack editing, transitions, and export.","桌面錄影、多軌剪輯、轉場與匯出。"],
+  ["修图、画布与调色","Photo editing, canvas, and color","修圖、畫布與調色"],
+  ["图层、标注、滤镜与 LUT。","Layers, annotations, filters, and LUTs.","圖層、標註、濾鏡與 LUT。"],
+  ["视频增强与背景抠像","Video enhancement and background segmentation","影片強化與背景去背"],
+  ["视频补帧、浏览器裁剪转码、人物抠像与换背景。","Frame interpolation, browser-based trimming and transcoding, subject cutouts, and background replacement.","影片補幀、瀏覽器裁剪轉碼、人物去背與換背景。"],
+  ["音频编辑与空间效果","Audio editing and spatial effects","音訊編輯與空間效果"],
+  ["多轨混音、波形播放、节奏变速变调、环绕效果。","Multitrack mixing, waveform playback, tempo and pitch adjustment, and spatial effects.","多軌混音、波形播放、節奏變速變調與環繞效果。"],
+  ["字幕与音轨分离","Subtitles and stem separation","字幕與音軌分離"],
+  ["语音转写、字幕导出、人声与伴奏分离。","Speech transcription, subtitle export, and vocal and accompaniment separation.","語音轉寫、字幕匯出與人聲伴奏分離。"],
+  ["语音合成配音","Text-to-speech voiceovers","語音合成配音"],
+  ["已列入计划，仍需准备模型并验证授权和效果。","Planned; models still need to be sourced, checked for licensing, and tested.","已列入規劃，仍需準備模型並驗證授權與效果。"],
   ["原版动效","Original motion","原版動畫"],
   ['当前版本','Current release','目前版本'],
   ['历史版本','Past releases','歷史版本'],
@@ -387,6 +403,9 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  {version:'2026.12.3.20',title:['网页邮箱与功能进度','Webmail and feature progress','網頁郵箱與功能進度'],points:[
+    ['本地反馈可生成草稿并选择 QQ 或网易网页邮箱，不再自动打开系统邮件。','Local feedback offers a draft with QQ and NetEase webmail, without automatically launching a mail app.','本機意見回饋可產生草稿並選擇 QQ 或網易網頁郵箱，不再自動開啟系統郵件。'],
+    ['开发计划补充录屏、视频、图像、音频和字幕等功能方向，并标明参考与待验证状态。','The roadmap now tracks recording, video, images, audio, and captions, with reference and evaluation status.','開發計畫補充錄影、影片、影像、音訊及字幕等方向，並標明參考與待驗證狀態。'] ]},
   {version:'2026.12.3.19',title:['新名称与默认动效','New name and default motion','新名稱與預設動畫'],points:[
     ['App 的展示名称改为 FrameBloom。','The app is now presented as FrameBloom.','App 的顯示名稱改為 FrameBloom。'],
     ['默认显示原版星空、场景卡、地球和信封动效；可用站内开关关闭。','The original starfield, use-case cards, globe, and envelope are animated by default and can be turned off on the site.','預設顯示原版星空、使用情境卡、地球與信封動畫；可用站內開關關閉。'] ]},

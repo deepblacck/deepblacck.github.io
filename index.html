@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="assets/site-theme.js?v=1d6a20f861a1"></script>
+  <script src="assets/site-theme.js"></script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
   <link rel="apple-touch-icon" href="assets/icon-128.png" />
   <title>映刻 Studio</title>
@@ -179,10 +179,12 @@
     }
 
     @media (max-width: 860px) {
-      header { padding: 22px 24px; }
-      .nav { display: none; }
+      header { padding: 22px 24px; flex-wrap: wrap; gap: 12px; }
+      .nav { order: 1; flex-basis: 100%; flex-wrap: wrap; gap: 8px 20px; }
+      .nav a { padding-block: 5px; }
       .options { grid-template-columns: 1fr; }
     }
+
     /* Hover motion adapted from Uiverse.io by Dailleer (silly-chipmunk-87).
        MIT License. Copyright (c) gharsh11032000 (Harsh Gupta), Dailleer.
        Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -200,91 +202,186 @@
        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
        SOFTWARE. */
-    .studio-previews {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(14px, 2vw, 24px);
-      width: min(100%, 880px);
-      margin-top: 24px;
-      --preview-motion: .6s cubic-bezier(0.23, 1, 0.32, 1);
-    }
-    .studio-preview {
+    .gc-card {
       position: relative;
-      display: grid;
-      place-items: center;
-      min-width: 0;
-      aspect-ratio: 16 / 10;
+      width: 300px;
+      height: 200px;
+      background: linear-gradient(-45deg, #f89b29 0%, #ff0f7b 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      isolation: isolate;
-      border: 1px solid rgba(255, 255, 255, .18);
-      border-radius: 19px;
-      background: linear-gradient(-45deg, #f89b29, #ff0f7b);
-      box-shadow: 0 8px 26px rgba(7, 8, 20, .16);
-      transition: box-shadow var(--preview-motion);
+      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .studio-preview--cool {
-      background: linear-gradient(-45deg, #92a3ff, #7750df);
-    }
-    .studio-preview__mark {
+
+    .gc-card svg {
       width: 48px;
-      height: auto;
-      color: rgba(23, 15, 37, .68);
-      transition: scale var(--preview-motion), transform var(--preview-motion);
+      fill: #333;
+      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .studio-preview__screen {
+
+    .gc-content {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 100%;
-      height: 100%;
-      padding: 12px;
       transform: translate(-50%, -50%) rotate(-45deg);
-      background: var(--panel-solid);
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      box-sizing: border-box;
+      background-color: #fff;
       opacity: 0;
-      pointer-events: none;
-      transition: transform var(--preview-motion), opacity var(--preview-motion);
+      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .studio-preview__shot {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: var(--bg);
+
+    .gc-title {
+      margin: 0;
+      font-size: 24px;
+      color: #333;
+      font-weight: 700;
     }
-    .studio-preview__shot > img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+
+    .gc-description {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: #777;
+      line-height: 1.4;
     }
+
     @media (hover: hover) and (pointer: fine) {
-      .studio-preview:hover { box-shadow: 0 10px 24px rgba(7, 8, 20, .25); }
-      .studio-preview:hover .studio-preview__screen {
+      .gc-card:hover {
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      }
+  
+      .gc-card:hover .gc-content {
         transform: translate(-50%, -50%) rotate(0deg);
         opacity: 1;
       }
-      .studio-preview:hover .studio-preview__mark {
+  
+      .gc-card:hover svg {
         scale: 0;
         transform: rotate(-45deg);
       }
     }
-    @media (max-width: 600px) {
-      .studio-previews { grid-template-columns: minmax(0, 1fr); width: min(100%, 440px); }
+
+    /* Keyboard and touch use the same open state without changing desktop hover. */
+    .gc-card:has(.studio-preview__hit[aria-pressed="true"]) {
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .gc-card:has(.studio-preview__hit[aria-pressed="true"]) .gc-content {
+      transform: translate(-50%, -50%) rotate(0deg);
+      opacity: 1;
+    }
+
+    .gc-card:has(.studio-preview__hit[aria-pressed="true"]) svg {
+      scale: 0;
+      transform: rotate(-45deg);
+    }
+
+    .studio-previews {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 300px));
+      justify-content: center;
+      gap: clamp(14px, 2vw, 24px);
+      width: 100%;
+      margin-top: 24px;
+    }
+    @media (max-width: 680px) {
+      .studio-previews { grid-template-columns: minmax(0, 300px); }
+      .studio-previews > .gc-card { max-width: 100%; height: auto; aspect-ratio: 3 / 2; }
+    }
+    .studio-preview__shot { display: grid; place-items: center; width: 100%; height: 100%; }
+    .studio-preview__placeholder { color: #666; font-size: 15px; }
+    .studio-preview__shot:has(> img) > .studio-preview__placeholder { display: none; }
+    .studio-preview__shot > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .studio-preview__hit {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
+    }
+    .studio-preview__hit:focus-visible { outline: 2px solid #333; outline-offset: -4px; }
+
+    /* Hover button adapted from Uiverse.io by EcheverriaJesus (hot-fish-35).
+       MIT License, Copyright (c) EcheverriaJesus (Jesus); license terms above. */
+    .studio-github {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      flex: 0 0 40px;
+      place-items: center;
+      height: 40px;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      --github-motion: .5s ease;
+    }
+    .studio-github__face {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--github-radius, 6px);
+      transform: var(--github-shift, none);
+      background: linear-gradient(to right, #1f2937, #000);
+      box-shadow: 0 8px 14px rgba(0, 0, 0, .25);
+      transition: transform var(--github-motion), border-radius var(--github-motion);
+    }
+    .studio-github__face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: linear-gradient(to right, #331029, #310413);
+      opacity: var(--github-reveal, 0);
+      transition: opacity var(--github-motion);
+    }
+    .studio-github__face svg { display: block; width: 20px; height: 20px; }
+    .studio-github__tip {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translate(-50%, var(--github-tip-shift, 0px));
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--panel-solid);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: var(--github-reveal, 0);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .studio-github:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      --github-reveal: 1;
+      --github-tip-shift: -26px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .studio-github:hover {
+        --github-radius: 50%;
+        --github-shift: translateY(12px);
+        --github-reveal: 1;
+        --github-tip-shift: -26px;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
-      .studio-preview { transition: none; }
-      .studio-preview__screen {
-        transform: translate(-50%, -50%);
-        transition: opacity .18s ease;
-      }
-      .studio-preview:hover .studio-preview__screen { transform: translate(-50%, -50%); }
-      .studio-preview__mark { transition: opacity .18s ease; }
-      .studio-preview:hover .studio-preview__mark { scale: 1; transform: none; opacity: 0; }
+      .studio-github .studio-github__face { transform: none; --github-motion: .18s ease; }
+      .studio-github .studio-github__tip { top: -22px; transform: translateX(-50%); transition: opacity .18s ease; }
     }
   </style>
-  <link rel="stylesheet" href="assets/site-ui.css?v=1d6a20f861a1">
-  <script defer src="assets/site-ui.js?v=5feee289d546"></script>
+  <link rel="stylesheet" href="assets/site-ui.css">
+  <script defer src="assets/site-ui.js"></script>
 </head>
 <body>
   <div class="bg" data-pointer-bg aria-hidden="true"><div class="theme-daywash"></div><div class="pointer-light"></div></div>
@@ -301,6 +398,10 @@
         <a href="#studio-notes" data-open-studio="roadmap">开发计划</a>
       </nav>
       <div class="header-actions">
+        <a class="studio-github" href="https://github.com/deepblacck" target="_blank" rel="noopener noreferrer" aria-label="开发者 GitHub">
+          <span class="studio-github__face" aria-hidden="true"><svg viewBox="0 0 15 15" fill="currentColor" focusable="false"><path fill-rule="evenodd" d="M7.49933 0.25C3.49635 0.25 0.25 3.49593 0.25 7.50024C0.25 10.703 2.32715 13.4206 5.2081 14.3797C5.57084 14.446 5.70302 14.2222 5.70302 14.0299C5.70302 13.8576 5.69679 13.4019 5.69323 12.797C3.67661 13.235 3.25112 11.825 3.25112 11.825C2.92132 10.9874 2.44599 10.7644 2.44599 10.7644C1.78773 10.3149 2.49584 10.3238 2.49584 10.3238C3.22353 10.375 3.60629 11.0711 3.60629 11.0711C4.25298 12.1788 5.30335 11.8588 5.71638 11.6732C5.78225 11.205 5.96962 10.8854 6.17658 10.7043C4.56675 10.5209 2.87415 9.89918 2.87415 7.12104C2.87415 6.32925 3.15677 5.68257 3.62053 5.17563C3.54576 4.99226 3.29697 4.25521 3.69174 3.25691C3.69174 3.25691 4.30015 3.06196 5.68522 3.99973C6.26337 3.83906 6.8838 3.75895 7.50022 3.75583C8.1162 3.75895 8.73619 3.83906 9.31523 3.99973C10.6994 3.06196 11.3069 3.25691 11.3069 3.25691C11.7026 4.25521 11.4538 4.99226 11.3795 5.17563C11.8441 5.68257 12.1245 6.32925 12.1245 7.12104C12.1245 9.9063 10.4292 10.5192 8.81452 10.6985C9.07444 10.9224 9.30633 11.3648 9.30633 12.0413C9.30633 13.0102 9.29742 13.7922 9.29742 14.0299C9.29742 14.2239 9.42828 14.4496 9.79591 14.3788C12.6746 13.4179 14.75 10.7025 14.75 7.50024C14.75 3.49593 11.5036 0.25 7.49933 0.25Z"></path></svg></span>
+          <span class="studio-github__tip" aria-hidden="true">GitHub</span>
+        </a>
         <div class="uv-radio-group" role="radiogroup" aria-label="网站语言">
       <input type="radio" name="site-language" id="uv-silver" value="en" />
       <label for="uv-silver" lang="en">English</label>
@@ -323,7 +424,7 @@
       </p>
 
       <div class="actions">
-        <a class="btn primary" href="start.html">开始</a>
+        <a class="btn primary" href="download.html">开始</a>
         <div class="home-platforms">
         <div class="social-bar" role="group" aria-label="第三方平台链接">
       <button class="social-label social-trigger" type="button" aria-controls="social-links" aria-expanded="false"><span>第三方平台</span><span class="social-trigger-arrow" aria-hidden="true">↗</span></button>
@@ -352,30 +453,44 @@
         <details class="uv-card" id="plan" tabindex="-1"><summary><span class="uv-go-corner" aria-hidden="true"><span class="uv-go-arrow">→</span></span><span class="uv-card-title">平台发布计划</span><span class="uv-small-desc">面向 iOS、Windows 和 Android。</span></summary><p class="uv-card-detail">各平台安装包发布后，可在下载页获取。</p></details>
       </section>
 
-      <div class="studio-shortcuts"><button type="button" class="studio-shortcut" data-open-studio="releases">版本公告</button><button type="button" class="studio-shortcut" data-open-studio="roadmap">开发计划</button></div>
       <div class="studio-previews">
-        <div class="studio-preview">
-          <svg class="studio-preview__mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <rect x="7" y="9" width="34" height="30" rx="6"/>
-            <circle cx="18" cy="19" r="2.5"/>
-            <path d="m8 32 8-7 6 5 8-9 10 11"/>
+        <div class="gc-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M20 5H4V19L13.2923 9.70649C13.6828 9.31595 14.3159 9.31591 14.7065 9.70641L20 15.0104V5ZM2 3.9934C2 3.44476 2.45531 3 2.9918 3H21.0082C21.556 3 22 3.44495 22 3.9934V20.0066C22 20.5552 21.5447 21 21.0082 21H2.9918C2.44405 21 2 20.5551 2 20.0066V3.9934ZM8 11C6.89543 11 6 10.1046 6 9C6 7.89543 6.89543 7 8 7C9.10457 7 10 7.89543 10 9C10 10.1046 9.10457 11 8 11Z"
+            ></path>
           </svg>
-          <div class="studio-preview__screen"><div class="studio-preview__shot"></div></div>
+          <div class="gc-content" id="studio-preview-1"><div class="studio-preview__shot"><p class="studio-preview__placeholder">暂无内容</p></div></div>
+          <button type="button" class="studio-preview__hit" aria-label="软件预览一" aria-pressed="false" aria-controls="studio-preview-1"></button>
         </div>
-        <div class="studio-preview studio-preview--cool">
-          <svg class="studio-preview__mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <rect x="7" y="9" width="34" height="30" rx="6"/>
-            <circle cx="18" cy="19" r="2.5"/>
-            <path d="m8 32 8-7 6 5 8-9 10 11"/>
+        <div class="gc-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M20 5H4V19L13.2923 9.70649C13.6828 9.31595 14.3159 9.31591 14.7065 9.70641L20 15.0104V5ZM2 3.9934C2 3.44476 2.45531 3 2.9918 3H21.0082C21.556 3 22 3.44495 22 3.9934V20.0066C22 20.5552 21.5447 21 21.0082 21H2.9918C2.44405 21 2 20.5551 2 20.0066V3.9934ZM8 11C6.89543 11 6 10.1046 6 9C6 7.89543 6.89543 7 8 7C9.10457 7 10 7.89543 10 9C10 10.1046 9.10457 11 8 11Z"
+            ></path>
           </svg>
-          <div class="studio-preview__screen"><div class="studio-preview__shot"></div></div>
+          <div class="gc-content" id="studio-preview-2"><div class="studio-preview__shot"><p class="studio-preview__placeholder">暂无内容</p></div></div>
+          <button type="button" class="studio-preview__hit" aria-label="软件预览二" aria-pressed="false" aria-controls="studio-preview-2"></button>
         </div>
       </div>
       <div class="note">应用正在开发，安装包尚未发布。</div>
-      <footer class="studio-footer"><a href="https://github.com/deepblacck" target="_blank" rel="noopener noreferrer"><span>开发者 GitHub</span><span aria-hidden="true">↗</span></a></footer>
     </main>
   </div>
-<!-- LOADER -->
+  <aside class="site-loader" role="status" hidden>
+    <span class="loader-name">正在加载</span>
+    <div class="loader-word" aria-hidden="true">
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+    </div>
+    <div class="loader-track" aria-hidden="true"></div>
+  </aside>
 
   <dialog class="studio-dialog" id="studio-notes" aria-labelledby="studio-dialog-title">
     <div class="studio-dialog-bar"><h2 id="studio-dialog-title" data-dialog-title>版本公告</h2><button class="dialog-close" data-dialog-close type="button" aria-label="关闭" autofocus>×</button></div>
@@ -494,4 +609,5 @@
   </dialog>
 </body>
 </html>
+
 

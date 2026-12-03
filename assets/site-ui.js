@@ -120,6 +120,9 @@ const localeRows = [
   ["图像：滤镜、调色与修图","Image: filters, color and retouching","影像：濾鏡、調色與修圖"],
   ["测试：分平台验证和发布","Testing: platform checks and releases","測試：分平台驗證與發布"],
   ["开发者 GitHub","Developer on GitHub","開發者 GitHub"],
+  ["暂无内容","No content yet","暫無內容"],
+  ["软件预览一","Software preview 1","軟體預覽一"],
+  ["软件预览二","Software preview 2","軟體預覽二"],
   ["翻开查看下载","Flip for download","翻開查看下載"],
   ["选择版本查看详情","Choose a version to read its notes","選擇版本查看詳細資訊"],
   ["影像创作工具","Photo and video tools","影像創作工具"],
@@ -219,6 +222,13 @@ function readLanguage() {
   return currentLanguage;
 }
 function siteText(source) { return localeCopy.get(source)?.[currentLanguage] ?? source; }
+for (const button of document.querySelectorAll('.studio-preview__hit')) {
+  button.addEventListener('click', event => {
+    if (event.pointerType === 'mouse' && event.detail > 0 && matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  });
+}
+
 const localize = [];
 const textNodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (textNodes.nextNode()) {
@@ -343,6 +353,15 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  { version: '2026.12.3.11', title: ['首页预览与导航调整','Homepage previews and navigation updated','首頁預覽與導覽調整'], points: [
+    ['两张预览卡展开后显示“暂无内容”，保留原动画。','Both preview cards show “No content yet” when open and retain the original animation.','兩張預覽卡展開後顯示「暫無內容」，保留原動畫。'],
+    ['版本公告和开发计划只保留页头入口。','Release notes and the roadmap are now available only in the header.','版本公告和開發計畫只保留頁首入口。'] ] },
+  { version: '2026.12.3.10', title: ['首页渐变卡恢复原样','Original gradient cards restored','首頁漸層卡還原'], points: [
+    ['两张卡片改用素材原版的渐变、图标和悬停动画。','Both cards now use the reference’s original gradient, icon, and hover animation.','兩張卡片改用素材原版的漸層、圖示與懸停動畫。'],
+    ['展开后的图片位置暂时留空。','Image slots are left blank for now.','展開後的圖片位置暫時留白。'] ] },
+  { version: '2026.12.3.9', title: ['GitHub 按钮与预览动效更新','GitHub button and preview animations updated','GitHub 按鈕與預覽動畫更新'], points: [
+    ['开发者 GitHub 改为页顶悬停提示按钮，保留原链接。','Moved the developer’s GitHub link to a hover-tooltip button in the header.','開發者 GitHub 改為頁首懸停提示按鈕，保留原連結。'],
+    ['两张预览卡按样例旋转淡入，支持点击、触屏和键盘。','Both preview cards rotate and fade in like the reference, with click, touch, and keyboard support.','兩張預覽卡依樣例旋轉淡入，支援點擊、觸控與鍵盤。'] ] },
   { version: '2026.12.3.8', title: ['主页新增软件预览位','Homepage preview slots added','首頁新增軟體預覽區'], points: [
     ['在版本公告下方加入两张渐变卡，保留旋转展开动效。','Added two gradient cards below the release shortcuts with a rotating reveal.','在版本公告下方加入兩張漸層卡片，保留旋轉展開動畫。'],
     ['软件截图暂时留空，等待应用完成后补充。','Screenshot slots are empty until the app is ready.','軟體截圖暫時留白，待應用程式完成後補上。'] ] },

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="assets/site-theme.js?v=1d6a20f861a1"></script>
+  <script src="assets/site-theme.js"></script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
   <link rel="apple-touch-icon" href="assets/icon-128.png" />
   <title>登录 · 映刻 Studio</title>
@@ -16,6 +16,7 @@
       --line: rgba(255, 255, 255, 0.1);
       --field: rgba(255, 255, 255, 0.05);
       --accent: #7c8cff;
+      --accent-2: #b49bff;
       --radius: 26px;
     }
 
@@ -33,6 +34,7 @@
       overflow-x: hidden;
     }
 
+    /* 背景：极简渐变 + 细网格，不套用旧聊天背景图 */
     .bg {
       position: fixed;
       inset: 0;
@@ -79,7 +81,7 @@
       width: 38px;
       height: 38px;
       border-radius: 14px;
-      background: linear-gradient(135deg, var(--theme-primary-a, #7c8cff), var(--theme-primary-b, #b49bff));
+      background: linear-gradient(135deg, var(--theme-primary-a), var(--theme-primary-b));
       display: grid;
       place-items: center;
       font-weight: 800;
@@ -174,7 +176,7 @@
       width: 100%;
       border: none;
       border-radius: 16px;
-      background: linear-gradient(135deg, var(--theme-primary-a, #7c8cff), var(--theme-primary-b, #b49bff));
+      background: linear-gradient(135deg, var(--theme-primary-a), var(--theme-primary-b));
       color: #fff;
       font-size: 16px;
       font-weight: 700;
@@ -195,16 +197,21 @@
 
     .form-status { margin-top: 14px; line-height: 1.5; color: #ffc1cf; font-size: 14px; }
     .form-status:empty { display: none; }
+    .recovery { margin: 16px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; line-height: 1.6; }
+    .recovery code { display: block; margin: 8px 0; overflow-wrap: anywhere; color: #e2d8ff; user-select: all; }
     .back { display: block; margin-top: 18px; text-align: center; }
-    .notice { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
     @media (max-width: 480px) {
       .card { padding: 32px 24px; border-radius: 22px; }
       .row { flex-wrap: wrap; }
     }
+    @media (max-width: 360px) {
+      body { padding-inline: 14px; }
+      .card { padding-inline: 20px; }
+    }
   </style>
-  <link rel="stylesheet" href="assets/site-ui.css?v=1d6a20f861a1">
-  <script defer src="assets/site-ui.js?v=1d6a20f861a1"></script>
+  <link rel="stylesheet" href="assets/site-ui.css">
+  <script defer src="assets/site-ui.js"></script>
 </head>
 <body>
   <div class="bg" aria-hidden="true"><div class="theme-daywash"></div></div>
@@ -215,38 +222,27 @@
       <div class="brand-name">映刻 Studio</div>
     </div>
 
-    <h1>欢迎回来</h1>
-    <p class="subtitle">登录后进入你的本地网站系统</p>
-
-    <form id="login-form">
-      <div class="field">
-        <label for="email">邮箱</label>
-        <div class="input-wrap"><span class="icon" aria-hidden="true">@</span><input id="email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="请输入邮箱" /></div>
-      </div>
-      <div class="field">
-        <label for="password">密码</label>
-        <div class="input-wrap"><span class="icon" aria-hidden="true">🔒</span><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="请输入密码" /></div>
-      </div>
-      <div class="row">
-        <label class="remember"><input class="elastic-input" type="checkbox" name="remember"><span class="elastic-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span><span>记住我</span></label>
-        <a class="link" href="#">忘记密码？</a>
-      </div>
-      <button class="btn-primary" type="submit">登录</button>
-      <p class="form-status" role="alert" id="form-status"></p>
-    </form>
-
-    <div class="signup">还没有账号？ <a class="link" href="#">立即注册</a></div>
-    <div class="notice">GitHub Pages 静态预览，不能保存账号或校验密码；真实登录需部署到后端服务器。</div>
+    <h1>欢迎回来</h1><p class="subtitle">当前为 GitHub Pages 静态预览，账号注册、登录和数据库功能需要后端服务支持，暂不可用。</p>
+<p class="recovery" style="overflow-wrap:anywhere">静态版仅展示界面，不能保存账号或校验密码。真实登录请在本机启动后端服务后访问。</p>
+<div class="signup"><a class="link" href="index.html">返回首页</a></div>
     <a class="link back" href="index.html">返回首页</a>
   </main>
-
-  <script>
-    document.querySelector('[name=remember]').addEventListener('change', event => event.target.closest('.remember').classList.add('has-interacted'));
-    document.getElementById('login-form').addEventListener('submit', event => {
-      event.preventDefault();
-      setSiteMessage(document.getElementById('form-status'), 'GitHub Pages 不运行后端和数据库；登录功能需部署到支持 Node/数据库的服务器。');
-    });
-  </script>
+  
+  <aside class="site-loader" role="status" hidden>
+    <span class="loader-name">正在加载</span>
+    <div class="loader-word" aria-hidden="true">
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+    </div>
+    <div class="loader-track" aria-hidden="true"></div>
+  </aside>
 </body>
 </html>
 

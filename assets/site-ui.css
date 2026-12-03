@@ -1087,7 +1087,7 @@ html:has(.studio-dialog[open]) { overflow: hidden; }
 .platform-android { --card-signal: #d7f6af; --card-panel: #415a34; --card-deep: #202e23; --card-angle: 30deg; }
 .visually-hidden-local { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .download-card-perspective { perspective: 1050px; }
-.download-card-rotor { transform-style: preserve-3d; transition: transform 1.08s cubic-bezier(.45,.05,.22,1); pointer-events: none; }
+.download-card-rotor { transform-style: preserve-3d; transition: transform 1.42s cubic-bezier(.43,.06,.25,1); pointer-events: none; }
 .download-card-face {
   --face-pad: clamp(9px, 7cqi, 20px);
   position: absolute;
@@ -1188,3 +1188,8 @@ html:has(.studio-dialog[open]) { overflow: hidden; }
 @media (max-width: 630px) { .studio-roadmap:not([hidden]) { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) { .studio-dialog.is-visible .roadmap-group { animation: roadmap-enter .38s cubic-bezier(.22,1,.36,1) both; } .studio-dialog.is-visible .roadmap-group + .roadmap-group { animation-delay: .07s; } }
 @keyframes roadmap-enter { from { opacity: 0; transform: translateY(8px); } }
+
+.download-card-release { background: radial-gradient(ellipse at 50% 37%,var(--card-panel), transparent 68%), repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 20px), linear-gradient(155deg,var(--card-deep),#10121e); }
+.download-card-seal { border-style: double; border-width: 3px; }
+.download-card-state { display: inline-flex; gap:.45em; align-items:center; padding:.35em .65em; border:1px solid #ffffff35; border-radius:999px; background:#0a101d50; }
+.download-card-state i { width:.55em; height:.55em; border-radius:50%; background:currentColor; }

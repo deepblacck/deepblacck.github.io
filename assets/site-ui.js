@@ -367,6 +367,10 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  { version: '2026.12.3.15', title: ['星空背景与交互动效更新','Starfield and interaction update','星空背景與互動動畫更新'], points: [
+    ['深色模式加入原版三层星空，首页两张使用场景卡恢复环绕光线。','Dark mode uses the reference’s three-layer starfield, and the use-case cards regain their traveling outlines.','深色模式加入原版三層星空，首頁兩張使用情境卡恢復環繞光線。'],
+    ['本地个人页更新信封动画和地球转动，返回首页移到顶部。','The local profile gets the animated envelope and rotating globe, with the home link at the top.','本機個人頁更新信封動畫和地球轉動，返回首頁移到頂部。'],
+    ['保留下载卡正面，细化背面并放慢翻面。','Kept the download card fronts, refined the backs, and slowed the flip.','保留下載卡正面，細化背面並放慢翻面。'] ] },
   { version: '2026.12.3.14', title: ['动效恢复与开发计划更新','Restored animations and updated roadmap','動畫還原與開發計畫更新'], points: [
     ['恢复日月主题按钮和玻璃卡光斑，放慢桌面切换。','Restored the sun/moon control and glass-card motion, and slowed desktop theme changes.','還原日月主題按鈕與玻璃卡光斑，放慢桌面切換。'],
     ['恢复本地个人页的地球星光和反馈纸条动效。','Restored the globe, twinkling stars, and feedback-envelope motion in the local profile.','還原本機個人頁的地球星光與意見回饋紙條動畫。'],

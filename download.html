@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="assets/site-theme.js?v=2026.12.3.14"></script>
+  <script src="assets/site-theme.js?v=2026.12.3.15"></script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
   <link rel="apple-touch-icon" href="assets/icon-128.png" />
   <title>下载 App · 映刻 Studio</title>
@@ -210,16 +210,18 @@
       .card { padding-inline: 20px; }
     }
   </style>
-  <link rel="stylesheet" href="assets/site-ui.css?v=2026.12.3.14">
+  <link rel="stylesheet" href="assets/starfield.css?v=2026.12.3.15">
+  <link rel="stylesheet" href="assets/site-ui.css?v=2026.12.3.15">
   <link rel="stylesheet" href="assets/studio-controls.css">
-  <script defer src="assets/site-ui.js?v=2026.12.3.14"></script>
+  <script defer src="assets/site-ui.js?v=2026.12.3.15"></script>
 </head>
 <body>
   <div class="bg" data-pointer-bg aria-hidden="true"><div class="theme-daywash"></div><div class="pointer-light"></div></div>
 
+  <div class="sf-container" aria-hidden="true"><div class="sf-stars"></div><div class="sf-stars2"></div><div class="sf-stars3"></div></div>
   <main class="download-page">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><img src="assets/logo-main.png" alt="映刻 Studio Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
+      <div class="brand-mark" aria-hidden="true"><img src="logo-main.png" alt="映刻 Studio Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
       <div class="brand-name">映刻 Studio</div>
     </div>
 
@@ -234,7 +236,7 @@
   </div>
   <div class="download-card-face download-card-release" id="release-ios" inert>
    <div class="download-card-masthead" aria-hidden="true"><span>YINGKE / STUDIO</span><span>01</span></div>
-   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="10" width="30" height="53" rx="7"/><path d="M31 56h10M15 22h10m23 23h9" opacity=".48"/><path d="M28 26h16v16H28z" opacity=".45"/><path d="m34 30 7 4-7 4z" fill="currentColor" stroke="none"/></svg></div><div class="download-card-meta"><strong class="download-card-os" aria-hidden="true">iOS</strong><span class="download-card-state">尚未发布</span></div>
+   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="10" width="30" height="53" rx="7"/><path d="M31 56h10M15 22h10m23 23h9" opacity=".48"/><path d="M28 26h16v16H28z" opacity=".45"/><path d="m34 30 7 4-7 4z" fill="currentColor" stroke="none"/></svg></div><div class="download-card-meta"><strong class="download-card-os" aria-hidden="true">iOS</strong><span class="download-card-state"><i aria-hidden="true"></i>尚未发布</span></div>
    <button type="button" class="platform-download" data-platform-download="iOS 版尚未发布。" aria-labelledby="download-ios platform-ios"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="download-ios">下载</span></button>
   </div>
  </div></div></div><button type="button" class="platform-hit" data-platform-open aria-labelledby="platform-ios" aria-expanded="false" aria-controls="release-ios"></button></div></li><li class="platform-card platform-windows" data-platform-card>
@@ -248,7 +250,7 @@
   </div>
   <div class="download-card-face download-card-release" id="release-windows" inert>
    <div class="download-card-masthead" aria-hidden="true"><span>YINGKE / STUDIO</span><span>02</span></div>
-   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="14" width="54" height="37" rx="6"/><path d="M21 61h30m-20 0 2-10m8 10-2-10"/><path d="M16 40h40M19 45h8m4 0h14m4 0h5" opacity=".48"/><path d="m32 23 12 6-12 6z" fill="currentColor" stroke="none"/></svg></div><div class="download-card-meta"><strong class="download-card-os" aria-hidden="true">Windows</strong><span class="download-card-state">尚未发布</span></div>
+   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="14" width="54" height="37" rx="6"/><path d="M21 61h30m-20 0 2-10m8 10-2-10"/><path d="M16 40h40M19 45h8m4 0h14m4 0h5" opacity=".48"/><path d="m32 23 12 6-12 6z" fill="currentColor" stroke="none"/></svg></div><div class="download-card-meta"><strong class="download-card-os" aria-hidden="true">Windows</strong><span class="download-card-state"><i aria-hidden="true"></i>尚未发布</span></div>
    <button type="button" class="platform-download" data-platform-download="Windows 版尚未发布。" aria-labelledby="download-windows platform-windows"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="download-windows">下载</span></button>
   </div>
  </div></div></div><button type="button" class="platform-hit" data-platform-open aria-labelledby="platform-windows" aria-expanded="false" aria-controls="release-windows"></button></div></li><li class="platform-card platform-android" data-platform-card>
@@ -262,7 +264,7 @@
   </div>
   <div class="download-card-face download-card-release" id="release-android" inert>
    <div class="download-card-masthead" aria-hidden="true"><span>YINGKE / STUDIO</span><span>03</span></div>
-   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M52 23v-7a6 6 0 0 0-6-6H17a6 6 0 0 0-6 6v40a6 6 0 0 0 6 6h13m-10-10h4m-4-33h13"/><path d="M39 25v35m10-35v35m10-35v35" opacity=".48"/><circle cx="39" cy="40" r="3" fill="currentColor"/><circle cx="49" cy="50" r="3" fill="currentColor"/><circle cx="59" cy="33" r="3" fill="currentColor"/></svg></div><div class="download-card-meta"><strong class="download-card-os" aria-hidden="true">Android</strong><span class="download-card-state">尚未发布</span></div>
+   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M52 23v-7a6 6 0 0 0-6-6H17a6 6 0 0 0-6 6v40a6 6 0 0 0 6 6h13m-10-10h4m-4-33h13"/><path d="M39 25v35m10-35v35m10-35v35" opacity=".48"/><circle cx="39" cy="40" r="3" fill="currentColor"/><circle cx="49" cy="50" r="3" fill="currentColor"/><circle cx="59" cy="33" r="3" fill="currentColor"/></svg></div><div class="download-card-meta"><strong class="download-card-os" aria-hidden="true">Android</strong><span class="download-card-state"><i aria-hidden="true"></i>尚未发布</span></div>
    <button type="button" class="platform-download" data-platform-download="Android 版尚未发布。" aria-labelledby="download-android platform-android"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="download-android">下载</span></button>
   </div>
  </div></div></div><button type="button" class="platform-hit" data-platform-open aria-labelledby="platform-android" aria-expanded="false" aria-controls="release-android"></button></div></li></ul><div class="download-release"><h2>安装包尚未发布</h2><p data-platform-status role="status">正式发布后，下载链接会显示在这里。</p></div></section>

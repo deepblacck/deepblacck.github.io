@@ -2071,6 +2071,6 @@
 .sf-container { position: absolute; inset: 0; height: 100%; opacity: .57; pointer-events: none; transition: opacity .4s ease; }
 :root[data-theme="light"] .sf-container { opacity: 0; visibility: hidden; }
 :root[data-theme="light"] .sf-container > div { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .sf-container > div { animation: none; } .sf-container { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-studio-motion="original"]) .sf-container > div { animation: none; } :root:not([data-studio-motion="original"]) .sf-container { transition: none; } }
 
 body > .sf-container { position: fixed; z-index: 0; }

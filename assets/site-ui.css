@@ -1193,3 +1193,8 @@ html:has(.studio-dialog[open]) { overflow: hidden; }
 .download-card-seal { border-style: double; border-width: 3px; }
 .download-card-state { display: inline-flex; gap:.45em; align-items:center; padding:.35em .65em; border:1px solid #ffffff35; border-radius:999px; background:#0a101d50; }
 .download-card-state i { width:.55em; height:.55em; border-radius:50%; background:currentColor; }
+
+.studio-motion { flex:none; padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:var(--field); color:var(--text); font:650 12px/1.3 system-ui,sans-serif; cursor:pointer; }
+.studio-motion[hidden] { display:none; }
+.studio-motion[aria-pressed="true"] { border-color:var(--accent); }
+@media (max-width:420px) { .header-actions:has(.studio-motion:not([hidden])) { flex-wrap:wrap; } }

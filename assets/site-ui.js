@@ -1,4 +1,25 @@
 'use strict';
+{
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const key = 'studio-original-motion';
+  const root = document.documentElement;
+  const toggle = document.querySelector('[data-motion-toggle]');
+  let enabled = false;
+  try { enabled = localStorage.getItem(key) === 'yes'; } catch {}
+  const apply = () => {
+    if (enabled) root.dataset.studioMotion = 'original'; else delete root.dataset.studioMotion;
+    if (toggle) { toggle.hidden = !media.matches && !enabled; toggle.setAttribute('aria-pressed', String(enabled)); }
+  };
+  toggle?.addEventListener('click', () => {
+    enabled = !enabled;
+    try { localStorage.setItem(key, enabled ? 'yes' : 'no'); } catch {}
+    apply();
+  });
+  window.addEventListener('storage', event => { if (event.key === key || event.key === null) { enabled = event.newValue === 'yes'; apply(); } });
+  media.addEventListener('change', apply);
+  apply();
+}
+
 const loader = document.querySelector('.site-loader');
 if (loader) {
   const active = new Set();
@@ -100,6 +121,7 @@ if (platformBar) {
 
 // Site copy stays in the default language in the HTML. Capture it once so switching is reversible.
 const localeRows = [
+  ["原版动效","Original motion","原版動畫"],
   ['当前版本','Current release','目前版本'],
   ['历史版本','Past releases','歷史版本'],
   ['返回历史版本','Back to past releases','返回歷史版本'],
@@ -367,6 +389,8 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  { version: '2026.12.3.16', title: ['原版动效恢复入口','Restore original motion','還原原版動畫'], points: [
+    ['系统开启减少动态时，可在站内恢复信封、地球、场景卡和星空的原版动效。','When reduced motion is enabled, restore the original envelope, globe, use-case card, and starfield motion from the site.','系統開啟減少動態時，可在站內還原信封、地球、使用情境卡與星空的原版動畫。'] ] },
   { version: '2026.12.3.15', title: ['星空背景与交互动效更新','Starfield and interaction update','星空背景與互動動畫更新'], points: [
     ['深色模式加入原版三层星空，首页两张使用场景卡恢复环绕光线。','Dark mode uses the reference’s three-layer starfield, and the use-case cards regain their traveling outlines.','深色模式加入原版三層星空，首頁兩張使用情境卡恢復環繞光線。'],
     ['本地个人页更新信封动画和地球转动，返回首页移到顶部。','The local profile gets the animated envelope and rotating globe, with the home link at the top.','本機個人頁更新信封動畫和地球轉動，返回首頁移到頂部。'],

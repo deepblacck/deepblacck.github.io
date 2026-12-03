@@ -73,7 +73,7 @@
 .gb-copy small { color: var(--muted); font-weight: 700; }
 .gb-copy h2 { font-size: clamp(18px, 2vw, 23px); line-height: 1.2; }
 .gb-copy p { font-size: clamp(13px, 1.3vw, 15px); line-height: 1.5; }
-@media (prefers-reduced-motion: reduce) { .gb-card .gb-blob { animation: none; transform: translate(-40%,-55%); } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-studio-motion="original"]) .gb-card .gb-blob { animation: none; transform: translate(-40%,-55%); } }
 
 .gb-copy { text-shadow: 0 1px 12px var(--panel-solid); }
 .gb-copy p { color: var(--text); }
@@ -86,4 +86,4 @@
 :root[data-theme="light"] .gb-trace { color:#6840cf; }
 :root[data-theme="light"] .gb-card--cyan .gb-trace { color:#007d96; }
 @keyframes gb-trace-loop { to { stroke-dashoffset:-100; } }
-@media (prefers-reduced-motion:reduce) { .gb-trace rect { animation:none; stroke-dasharray:none; opacity:.45; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-studio-motion="original"]) .gb-trace rect { animation:none; stroke-dasharray:none; opacity:.45; } }

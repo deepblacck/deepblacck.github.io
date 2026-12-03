@@ -155,6 +155,7 @@ const localeRows = [
   ["滤镜调色","Filters and color","濾鏡與調色"],
   ["图片修图","Photo retouching","圖片修圖"],
   ["安装包尚未发布","Not available to download yet","安裝套件尚未發布"],
+  ["尚未发布","Not released yet","尚未發布"],
   ["正式发布后，下载链接会显示在这里。","The download link will appear here when the app is released.","正式發布後，下載連結會顯示在這裡。"],
   ['开始', 'Get started', '開始'], ['待开发', 'Under development', '待開發'],
   ['本地预览账号（未连接后端）', 'Preview account (no backend)', '本機預覽帳號（未連線後端）'],
@@ -353,6 +354,9 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  { version: '2026.12.3.12', title: ['开始页平台卡更新','Platform cards refreshed','開始頁平台卡更新'], points: [
+    ['放大 iOS、Windows 和 Android 三张翻面卡，优化正反面排版和视觉层次。','Enlarged the iOS, Windows, and Android flip cards and refined both faces.','放大 iOS、Windows 與 Android 三張翻面卡，優化正反面排版與視覺層次。'],
+    ['窄屏纵向排列，保留三平台翻面操作和未发布提示。','Cards stack on narrow screens and retain flip controls and release status.','窄螢幕改為直向排列，保留三平台翻面操作與未發布提示。'] ] },
   { version: '2026.12.3.11', title: ['首页预览与导航调整','Homepage previews and navigation updated','首頁預覽與導覽調整'], points: [
     ['两张预览卡展开后显示“暂无内容”，保留原动画。','Both preview cards show “No content yet” when open and retain the original animation.','兩張預覽卡展開後顯示「暫無內容」，保留原動畫。'],
     ['版本公告和开发计划只保留页头入口。','Release notes and the roadmap are now available only in the header.','版本公告和開發計畫只保留頁首入口。'] ] },

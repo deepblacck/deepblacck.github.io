@@ -1,0 +1,76 @@
+    /* From Uiverse.io by dylanharriscameron - https://uiverse.io/dylanharriscameron/stupid-mole-90
+       MIT License, Copyright (c) dylanharriscameron (Dylan) */
+    .gb-card {
+      position: relative;
+      width: 200px;
+      height: 250px;
+      border-radius: 14px;
+      z-index: 1111;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 20px 20px 60px #bebebe, -20px -20px 60px #ffffff;
+    }
+
+    .gb-bg {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 190px;
+      height: 240px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 10px;
+      overflow: hidden;
+      outline: 2px solid white;
+    }
+
+    .gb-blob {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 50%;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background-color: #ff0000;
+      opacity: 1;
+      filter: blur(12px);
+      animation: gb-bounce 5s infinite ease;
+    }
+
+    @keyframes gb-bounce {
+      0% {
+        transform: translate(-100%, -100%) translate3d(0, 0, 0);
+      }
+
+      25% {
+        transform: translate(-100%, -100%) translate3d(100%, 0, 0);
+      }
+
+      50% {
+        transform: translate(-100%, -100%) translate3d(100%, 100%, 0);
+      }
+
+      75% {
+        transform: translate(-100%, -100%) translate3d(0, 100%, 0);
+      }
+
+      100% {
+        transform: translate(-100%, -100%) translate3d(0, 0, 0);
+      }
+    }
+
+.studio-previews > .gb-card { width: 100%; height: auto; aspect-ratio: 3/2; border-radius: 10px; isolation: isolate; z-index: auto; box-shadow: 0 10px 24px #080b1d3b; color: var(--text); }
+.gb-card .gb-bg { inset: 3px; width: auto; height: auto; background: color-mix(in srgb, var(--panel-solid) 89%, transparent); outline: 1px solid var(--line); border-radius: 8px; }
+.gb-card .gb-blob { background-color: #9c85ff; width: 50%; height: 78%; }
+.gb-card--cyan .gb-blob { background-color: #66d3ed; }
+.gb-copy { position: relative; z-index: 3; display: grid; gap: .5rem; text-align: left; width: 100%; padding: clamp(16px, 3vw, 25px); }
+.gb-copy small { color: var(--muted); font-weight: 700; }
+.gb-copy h2 { font-size: clamp(18px, 2vw, 23px); line-height: 1.2; }
+.gb-copy p { font-size: clamp(13px, 1.3vw, 15px); line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .gb-card .gb-blob { animation: none; transform: translate(-40%,-55%); } }

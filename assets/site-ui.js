@@ -120,6 +120,13 @@ const localeRows = [
   ["图像：滤镜、调色与修图","Image: filters, color and retouching","影像：濾鏡、調色與修圖"],
   ["测试：分平台验证和发布","Testing: platform checks and releases","測試：分平台驗證與發布"],
   ["开发者 GitHub","Developer on GitHub","開發者 GitHub"],
+  ["使用场景","Use cases","使用情境"],
+  ["日常视频创作","Everyday video projects","日常影片創作"],
+  ["适合整理旅行片段、制作 Vlog 和剪辑短视频。","Organize travel footage, make vlogs, and edit short videos.","適合整理旅行片段、製作 Vlog 和剪輯短影片。"],
+  ["照片调色与修图","Photo color and retouching","照片調色與修圖"],
+  ["适合调整人像色调、统一相册风格与整理分享照片。","Adjust portrait colors, give albums a consistent look, and prepare photos to share.","適合調整人像色調、統一相簿風格與整理分享照片。"],
+  ["登录后管理你的个人资料","Manage your profile after signing in","登入後管理你的個人資料"],
+  ["显示密码","Show password","顯示密碼"],
   ["暂无内容","No content yet","暫無內容"],
   ["软件预览一","Software preview 1","軟體預覽一"],
   ["软件预览二","Software preview 2","軟體預覽二"],
@@ -354,6 +361,10 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  { version: '2026.12.3.13', title: ['使用场景与本地个人资料','Use cases and local profile','使用情境與本機個人資料'], points: [
+    ['首页新增两张毛玻璃使用场景卡。','Added two frosted-glass use-case cards to the homepage.','首頁新增兩張毛玻璃使用情境卡。'],
+    ['登录后可编辑头像、昵称与生日；反馈表单会打开邮件草稿。','Edit your avatar, nickname, and birthday after signing in. The feedback form opens an email draft.','登入後可編輯頭像、暱稱與生日；意見回饋表單可開啟郵件草稿。'],
+    ['主题与密码显示使用统一的像素开关。','Theme and password visibility use the same pixel switch.','佈景與密碼顯示採用一致的像素開關。'] ] },
   { version: '2026.12.3.12', title: ['开始页平台卡更新','Platform cards refreshed','開始頁平台卡更新'], points: [
     ['放大 iOS、Windows 和 Android 三张翻面卡，优化正反面排版和视觉层次。','Enlarged the iOS, Windows, and Android flip cards and refined both faces.','放大 iOS、Windows 與 Android 三張翻面卡，優化正反面排版與視覺層次。'],
     ['窄屏纵向排列，保留三平台翻面操作和未发布提示。','Cards stack on narrow screens and retain flip controls and release status.','窄螢幕改為直向排列，保留三平台翻面操作與未發布提示。'] ] },

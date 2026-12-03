@@ -1198,3 +1198,6 @@ html:has(.studio-dialog[open]) { overflow: hidden; }
 .studio-motion[hidden] { display:none; }
 .studio-motion[aria-pressed="true"] { border-color:var(--accent); }
 @media (max-width:420px) { .header-actions:has(.studio-motion:not([hidden])) { flex-wrap:wrap; } }
+
+.header-actions:has(.studio-motion:not([hidden])) { flex-wrap:wrap; }
+.profile-top:has(.studio-motion) { flex-wrap:wrap; }

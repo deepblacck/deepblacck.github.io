@@ -2,6 +2,9 @@
   'use strict';
   const root = document.documentElement;
   const key = 'site-theme';
+  let originalMotion = true;
+  try { originalMotion = localStorage.getItem('studio-original-motion') !== 'no'; } catch {}
+  if (originalMotion) root.dataset.studioMotion = 'original';
   const filePreview = location.protocol === 'file:';
   const fileChoice = () => filePreview && new URLSearchParams(location.search).get('theme');
   let theme = 'dark';

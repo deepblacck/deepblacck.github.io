@@ -1,22 +1,20 @@
 'use strict';
 {
-  const media = matchMedia('(prefers-reduced-motion: reduce)');
   const key = 'studio-original-motion';
   const root = document.documentElement;
   const toggle = document.querySelector('[data-motion-toggle]');
-  let enabled = false;
-  try { enabled = localStorage.getItem(key) === 'yes'; } catch {}
+  let enabled = true;
+  try { enabled = localStorage.getItem(key) !== 'no'; } catch {}
   const apply = () => {
-    if (enabled) root.dataset.studioMotion = 'original'; else delete root.dataset.studioMotion;
-    if (toggle) { toggle.hidden = !media.matches && !enabled; toggle.setAttribute('aria-pressed', String(enabled)); }
+    root.dataset.studioMotion = enabled ? 'original' : 'reduced';
+    if (toggle) { toggle.hidden = false; toggle.setAttribute('aria-pressed', String(enabled)); }
   };
   toggle?.addEventListener('click', () => {
     enabled = !enabled;
     try { localStorage.setItem(key, enabled ? 'yes' : 'no'); } catch {}
     apply();
   });
-  window.addEventListener('storage', event => { if (event.key === key || event.key === null) { enabled = event.newValue === 'yes'; apply(); } });
-  media.addEventListener('change', apply);
+  window.addEventListener('storage', event => { if (event.key === key || event.key === null) { enabled = event.newValue !== 'no'; apply(); } });
   apply();
 }
 
@@ -284,10 +282,10 @@ function setSiteMessage(element, source) {
   element.dataset.siteMessage = source;
   element.textContent = siteText(source);
 }
-const titleParts = document.title.split(' · Yingke Studio');
+const titleParts = document.title.split(' · FrameBloom');
 function applySiteLanguage() {
   document.documentElement.lang = currentLanguage;
-  document.title = [siteText(titleParts[0]), ...titleParts.slice(1)].join(' · Yingke Studio');
+  document.title = [siteText(titleParts[0]), ...titleParts.slice(1)].join(' · FrameBloom');
   for (const update of localize) update();
   for (const el of document.querySelectorAll('[data-site-message]')) el.textContent = siteText(el.dataset.siteMessage);
   for (const group of languageGroups) {
@@ -389,6 +387,9 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  {version:'2026.12.3.19',title:['新名称与默认动效','New name and default motion','新名稱與預設動畫'],points:[
+    ['App 的展示名称改为 FrameBloom。','The app is now presented as FrameBloom.','App 的顯示名稱改為 FrameBloom。'],
+    ['默认显示原版星空、场景卡、地球和信封动效；可用站内开关关闭。','The original starfield, use-case cards, globe, and envelope are animated by default and can be turned off on the site.','預設顯示原版星空、使用情境卡、地球與信封動畫；可用站內開關關閉。'] ]},
   {version:'2026.12.3.18',title:['统一英文品牌名','English brand name','統一英文品牌名稱'],points:[
     ['网站的软件名统一为 Yingke Studio。','The website now uses the name Yingke Studio consistently.','網站的軟體名稱統一為 Yingke Studio。'],
     ['本地个人页明确标出内部身份和数据分析入口。','The local profile clearly marks internal access and provides an analytics shortcut.','本機個人頁明確標示內部身分與資料分析入口。'] ]},

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="assets/site-theme.js?v=1d6a20f861a1"></script>
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/icon-128.png" />
+  <title>下载 App · 映刻 Studio</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: rgba(255, 255, 255, 0.06);
+      --text: #f2f4f8;
+      --muted: #9aa3b2;
+      --line: rgba(255, 255, 255, 0.1);
+      --field: rgba(255, 255, 255, 0.05);
+      --accent: #7c8cff;
+      --accent-2: #b49bff;
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 背景：极简渐变 + 细网格，不套用旧聊天背景图 */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 78% 16%, rgba(124, 140, 255, 0.22), transparent 34%),
+        radial-gradient(circle at 16% 84%, rgba(180, 155, 255, 0.14), transparent 32%),
+        linear-gradient(180deg, #12151c 0%, #0f1115 100%);
+    }
+
+    .bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 78%);
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      min-width: 0;
+      background: rgba(27, 31, 39, 0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 42px 38px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--theme-primary-a), var(--theme-primary-b));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .brand-name { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; }
+
+    h1 {
+      font-size: 28px;
+      letter-spacing: -0.8px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+
+    .field { margin-bottom: 20px; }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 0 16px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: rgba(124, 140, 255, 0.6);
+      background: rgba(124, 140, 255, 0.07);
+    }
+
+    .input-wrap .icon { color: var(--muted); width: 18px; text-align: center; }
+
+    .input-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 15px 0;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .input-wrap input::placeholder { color: #7c8595; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 2px 0 24px;
+      font-size: 14px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .remember input { accent-color: var(--accent); }
+
+    .link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .link:hover { text-decoration: underline; }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--theme-primary-a), var(--theme-primary-b));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .signup {
+      text-align: center;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form-status { margin-top: 14px; line-height: 1.5; color: #ffc1cf; font-size: 14px; }
+    .form-status:empty { display: none; }
+    .recovery { margin: 16px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; line-height: 1.6; }
+    .recovery code { display: block; margin: 8px 0; overflow-wrap: anywhere; color: #e2d8ff; user-select: all; }
+    .back { display: block; margin-top: 18px; text-align: center; }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+    @media (max-width: 480px) {
+      .card { padding: 32px 24px; border-radius: 22px; }
+      .row { flex-wrap: wrap; }
+    }
+    @media (max-width: 360px) {
+      body { padding-inline: 14px; }
+      .card { padding-inline: 20px; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site-ui.css?v=1d6a20f861a1">
+  <script defer src="assets/site-ui.js?v=1d6a20f861a1"></script>
+</head>
+<body>
+  <div class="bg" data-pointer-bg aria-hidden="true"><div class="theme-daywash"></div><div class="pointer-light"></div></div>
+
+  <main class="download-page">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><img src="assets/logo-main.png" alt="映刻 Studio Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
+      <div class="brand-name">映刻 Studio</div>
+    </div>
+
+    <section class="download-panel" aria-labelledby="download-title"><h1 id="download-title">下载 App</h1><ul class="platform-grid" aria-label="下载平台"><li class="platform-card platform-ios" data-platform-card>
+ <p class="platform-name visually-hidden-local" id="platform-ios">iOS</p>
+ <div class="download-stage"><div class="download-card-scale"><div class="download-card-perspective"><div class="download-card-rotor">
+  <div class="download-card-face download-card-cover" aria-hidden="true">
+   <div class="download-card-masthead"><span>YINGKE / STUDIO</span><span>01</span></div>
+   <div class="download-card-illustration"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="10" width="30" height="53" rx="7"/><path d="M31 56h10M15 22h10m23 23h9" opacity=".48"/><path d="M28 26h16v16H28z" opacity=".45"/><path d="m34 30 7 4-7 4z" fill="currentColor" stroke="none"/></svg></div>
+   <div class="download-card-caption"><span class="download-card-edition">POCKET CUT</span><strong>iOS</strong></div>
+   <div class="download-card-foot"><span>翻开查看下载</span><span>↻</span></div>
+  </div>
+  <div class="download-card-face download-card-release" id="release-ios" inert>
+   <div class="download-card-masthead" aria-hidden="true"><span>YINGKE / STUDIO</span><span>01</span></div>
+   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="21" y="10" width="30" height="53" rx="7"/><path d="M31 56h10M15 22h10m23 23h9" opacity=".48"/><path d="M28 26h16v16H28z" opacity=".45"/><path d="m34 30 7 4-7 4z" fill="currentColor" stroke="none"/></svg></div><strong class="download-card-os" aria-hidden="true">iOS</strong>
+   <button type="button" class="platform-download" data-platform-download="iOS 版尚未发布。" aria-labelledby="download-ios platform-ios"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="download-ios">下载</span></button>
+  </div>
+ </div></div></div><button type="button" class="platform-hit" data-platform-open aria-labelledby="platform-ios" aria-expanded="false" aria-controls="release-ios"></button></div></li><li class="platform-card platform-windows" data-platform-card>
+ <p class="platform-name visually-hidden-local" id="platform-windows">Windows</p>
+ <div class="download-stage"><div class="download-card-scale"><div class="download-card-perspective"><div class="download-card-rotor">
+  <div class="download-card-face download-card-cover" aria-hidden="true">
+   <div class="download-card-masthead"><span>YINGKE / STUDIO</span><span>02</span></div>
+   <div class="download-card-illustration"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="14" width="54" height="37" rx="6"/><path d="M21 61h30m-20 0 2-10m8 10-2-10"/><path d="M16 40h40M19 45h8m4 0h14m4 0h5" opacity=".48"/><path d="m32 23 12 6-12 6z" fill="currentColor" stroke="none"/></svg></div>
+   <div class="download-card-caption"><span class="download-card-edition">DESKTOP EDIT</span><strong>Windows</strong></div>
+   <div class="download-card-foot"><span>翻开查看下载</span><span>↻</span></div>
+  </div>
+  <div class="download-card-face download-card-release" id="release-windows" inert>
+   <div class="download-card-masthead" aria-hidden="true"><span>YINGKE / STUDIO</span><span>02</span></div>
+   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="14" width="54" height="37" rx="6"/><path d="M21 61h30m-20 0 2-10m8 10-2-10"/><path d="M16 40h40M19 45h8m4 0h14m4 0h5" opacity=".48"/><path d="m32 23 12 6-12 6z" fill="currentColor" stroke="none"/></svg></div><strong class="download-card-os" aria-hidden="true">Windows</strong>
+   <button type="button" class="platform-download" data-platform-download="Windows 版尚未发布。" aria-labelledby="download-windows platform-windows"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="download-windows">下载</span></button>
+  </div>
+ </div></div></div><button type="button" class="platform-hit" data-platform-open aria-labelledby="platform-windows" aria-expanded="false" aria-controls="release-windows"></button></div></li><li class="platform-card platform-android" data-platform-card>
+ <p class="platform-name visually-hidden-local" id="platform-android">Android</p>
+ <div class="download-stage"><div class="download-card-scale"><div class="download-card-perspective"><div class="download-card-rotor">
+  <div class="download-card-face download-card-cover" aria-hidden="true">
+   <div class="download-card-masthead"><span>YINGKE / STUDIO</span><span>03</span></div>
+   <div class="download-card-illustration"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M52 23v-7a6 6 0 0 0-6-6H17a6 6 0 0 0-6 6v40a6 6 0 0 0 6 6h13m-10-10h4m-4-33h13"/><path d="M39 25v35m10-35v35m10-35v35" opacity=".48"/><circle cx="39" cy="40" r="3" fill="currentColor"/><circle cx="49" cy="50" r="3" fill="currentColor"/><circle cx="59" cy="33" r="3" fill="currentColor"/></svg></div>
+   <div class="download-card-caption"><span class="download-card-edition">TOUCH MIX</span><strong>Android</strong></div>
+   <div class="download-card-foot"><span>翻开查看下载</span><span>↻</span></div>
+  </div>
+  <div class="download-card-face download-card-release" id="release-android" inert>
+   <div class="download-card-masthead" aria-hidden="true"><span>YINGKE / STUDIO</span><span>03</span></div>
+   <div class="download-card-seal"><svg class="device-mark" aria-hidden="true" focusable="false" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M52 23v-7a6 6 0 0 0-6-6H17a6 6 0 0 0-6 6v40a6 6 0 0 0 6 6h13m-10-10h4m-4-33h13"/><path d="M39 25v35m10-35v35m10-35v35" opacity=".48"/><circle cx="39" cy="40" r="3" fill="currentColor"/><circle cx="49" cy="50" r="3" fill="currentColor"/><circle cx="59" cy="33" r="3" fill="currentColor"/></svg></div><strong class="download-card-os" aria-hidden="true">Android</strong>
+   <button type="button" class="platform-download" data-platform-download="Android 版尚未发布。" aria-labelledby="download-android platform-android"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m-5-5 5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="download-android">下载</span></button>
+  </div>
+ </div></div></div><button type="button" class="platform-hit" data-platform-open aria-labelledby="platform-android" aria-expanded="false" aria-controls="release-android"></button></div></li></ul><div class="download-release"><h2>安装包尚未发布</h2><p data-platform-status role="status">正式发布后，下载链接会显示在这里。</p></div></section>
+    <a class="link back" href="index.html">返回首页</a>
+  </main>
+
+
+</body>
+</html>

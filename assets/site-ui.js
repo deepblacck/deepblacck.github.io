@@ -1,0 +1,518 @@
+'use strict';
+const loader = document.querySelector('.site-loader');
+if (loader) {
+  const active = new Set();
+  let showTimer, navigationTimeout;
+  function setBusy(source, on) {
+    if (on) active.add(source); else active.delete(source);
+    if (!active.size) {
+      clearTimeout(showTimer);
+      showTimer = undefined;
+      loader.hidden = true;
+    } else if (loader.hidden && showTimer === undefined) {
+      showTimer = setTimeout(() => {
+        showTimer = undefined;
+        if (active.size) loader.hidden = false;
+      }, 150);
+    }
+  }
+  if (document.readyState !== 'complete') {
+    setBusy('page', true);
+    window.addEventListener('load', () => setBusy('page', false), { once: true });
+  }
+  window.addEventListener('pageshow', () => { clearTimeout(navigationTimeout); setBusy('navigation', false); setBusy('page', false); });
+  window.addEventListener('pagehide', () => { clearTimeout(navigationTimeout); for (const key of active) setBusy(key, false); });
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const next = new URL(link.href);
+    if (next.origin !== location.origin || (next.pathname === location.pathname && next.search === location.search)) return;
+    setBusy('navigation', true);
+    clearTimeout(navigationTimeout);
+    navigationTimeout = setTimeout(() => setBusy('navigation', false), 8000);
+  });
+  document.addEventListener('site:account-wait', event => setBusy('account', event.detail));
+}
+
+const backdrop = document.querySelector('[data-pointer-bg]');
+if (backdrop) {
+  const light = backdrop.querySelector('.pointer-light');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let frame = 0, targetX, targetY, x, y, last = 0;
+  function reset() {
+    cancelAnimationFrame(frame); frame = 0; last = 0; x = y = undefined;
+    backdrop.classList.remove('is-following');
+  }
+  function paint(now) {
+    const dt = last ? Math.min(42, now - last) : 16;
+    last = now;
+    const ease = 1 - Math.exp(-dt / 95);
+    x += (targetX - x) * ease; y += (targetY - y) * ease;
+    const idle = Math.abs(x - targetX) + Math.abs(y - targetY) < .35;
+    if (idle) { x = targetX; y = targetY; }
+    light.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) translate(-50%,-50%)';
+    backdrop.classList.add('is-following');
+    if (idle) { frame = 0; last = 0; }
+    else frame = requestAnimationFrame(paint);
+  }
+  window.addEventListener('pointermove', e => {
+    if (!motion.matches || (e.pointerType !== 'mouse' && e.pointerType !== 'pen') || document.querySelector('.studio-dialog[open]')) return;
+    targetX = e.clientX; targetY = e.clientY;
+    if (x === undefined) { x = targetX; y = targetY; }
+    if (!frame) frame = requestAnimationFrame(paint);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', reset);
+  window.addEventListener('blur', reset);
+  motion.addEventListener('change', reset);
+  document.addEventListener('studio:dialog-open', reset);
+}
+
+const platformBar = document.querySelector('.home-platforms .social-bar');
+if (platformBar) {
+  // Use the actual pointer so WebViews without hover media support still animate.
+  for (const target of [platformBar, ...platformBar.querySelectorAll('.social-link')]) {
+    target.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse' || event.pointerType === 'pen') target.classList.add('is-pointer-over');
+    });
+    const reset = () => target.classList.remove('is-pointer-over');
+    target.addEventListener('pointerleave', reset);
+    target.addEventListener('pointercancel', reset);
+    window.addEventListener('blur', reset);
+  }
+  const trigger = platformBar.querySelector('.social-trigger');
+  function reveal(open) {
+    platformBar.classList.toggle('is-revealed', open);
+    trigger.setAttribute('aria-expanded', String(open));
+  }
+  trigger.addEventListener('click', event => {
+    reveal(true);
+    if (!event.detail) platformBar.querySelector('.social-link').focus({ preventScroll: true });
+  });
+  document.addEventListener('pointerdown', event => { if (!platformBar.contains(event.target)) reveal(false); });
+  platformBar.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    reveal(false);
+    trigger.focus({ preventScroll: true });
+  });
+  platformBar.addEventListener('focusout', event => { if (!platformBar.contains(event.relatedTarget)) reveal(false); });
+}
+
+// Site copy stays in the default language in the HTML. Capture it once so switching is reversible.
+const localeRows = [
+  ['当前版本','Current release','目前版本'],
+  ['历史版本','Past releases','歷史版本'],
+  ['返回历史版本','Back to past releases','返回歷史版本'],
+  ['所有版本','All releases','所有版本'],
+  ['打开文件夹','Open folder','開啟資料夾'],
+  ["打开公告文件夹","Open the release folder","開啟公告資料夾"],
+  ["点击打开","Click to open","點擊開啟"],
+  ["搜索版本…","Search versions…","搜尋版本…"],
+  ["文件","FILES","檔案"],
+  ["先打开文件夹","Open the folder first","先開啟資料夾"],
+  ["没有匹配的版本","No matching releases","沒有相符的版本"],
+  ["版本公告","Release notes","版本公告"],
+  ["关闭","Close","關閉"],
+  ["打开更新文件","Open a release note","開啟更新檔案"],
+  ["开发路线图","Development roadmap","開發路線圖"],
+  ["计划中","Planned","規劃中"],
+  ["视频：裁剪、拼接与导出","Video: trim, join and export","影片：裁剪、拼接與匯出"],
+  ["图像：滤镜、调色与修图","Image: filters, color and retouching","影像：濾鏡、調色與修圖"],
+  ["测试：分平台验证和发布","Testing: platform checks and releases","測試：分平台驗證與發布"],
+  ["开发者 GitHub","Developer on GitHub","開發者 GitHub"],
+  ["翻开查看下载","Flip for download","翻開查看下載"],
+  ["选择版本查看详情","Choose a version to read its notes","選擇版本查看詳細資訊"],
+  ["影像创作工具","Photo and video tools","影像創作工具"],
+  ["把灵感变成作品","Turn ideas into something you can share","把靈感變成作品"],
+  ["视频剪辑、滤镜调色和修图，集中在一个 App。","Edit videos, apply filters, and retouch photos in one app.","影片剪輯、濾鏡調色和修圖，集中在一個 App。"],
+  ["开发计划","Roadmap","開發計畫"],
+  ["产品公告","Product updates","產品公告"],
+  ["规划基础裁剪、片段拼接和导出。","Planned: trimming, joining clips, and export.","規劃基本裁剪、片段拼接和匯出。"],
+  ["先把常用的剪辑操作做顺手，再逐步扩展。","We’re starting with everyday editing tools before adding more.","先把常用的剪輯操作做順手，再逐步擴充。"],
+  ["滤镜与修图","Filters and retouching","濾鏡與修圖"],
+  ["规划风格滤镜、色彩调整和照片修饰。","Planned: creative filters, color adjustment, and photo retouching.","規劃風格濾鏡、色彩調整和照片修飾。"],
+  ["照片与视频的色彩工具都在规划中。","Color tools for both photos and videos are planned.","照片與影片的色彩工具都在規劃中。"],
+  ["平台发布计划","Release platforms","平台發布計畫"],
+  ["面向 iOS、Windows 和 Android。","Planned for iOS, Windows, and Android.","面向 iOS、Windows 和 Android。"],
+  ["各平台安装包发布后，可在下载页获取。","Installers will be available on the download page after release.","各平台安裝套件發布後，可在下載頁取得。"],
+  ["应用正在开发，安装包尚未发布。","The app is in development and not yet available to download.","應用正在開發，安裝套件尚未發布。"],
+  ["点击平台卡片，翻面查看下载","Flip a platform card to find its download button.","點擊平台卡片，翻面查看下載"],
+  ["下载平台","Download platforms","下載平台"],
+  ["翻开卡片","Flip card","翻開卡片"],
+  ["下载","Download","下載"],
+  ["翻回","Flip back","翻回"],
+  ["iOS 版尚未发布。","The iOS version is not available yet.","iOS 版尚未發布。"],
+  ["Windows 版尚未发布。","The Windows version is not available yet.","Windows 版尚未發布。"],
+  ["Android 版尚未发布。","The Android version is not available yet.","Android 版尚未發布。"],
+  ["下载 App","Download the app","下載 App"],
+  ["开发中","In development","開發中"],
+  ["一个正在开发的视频剪辑与图片编辑 App。","A video and photo editing app in development.","一款正在開發的影片剪輯與圖片編輯 App。"],
+  ["计划功能","Planned features","規劃功能"],
+  ["视频剪辑","Video editing","影片剪輯"],
+  ["滤镜调色","Filters and color","濾鏡與調色"],
+  ["图片修图","Photo retouching","圖片修圖"],
+  ["安装包尚未发布","Not available to download yet","安裝套件尚未發布"],
+  ["正式发布后，下载链接会显示在这里。","The download link will appear here when the app is released.","正式發布後，下載連結會顯示在這裡。"],
+  ['开始', 'Get started', '開始'], ['待开发', 'Under development', '待開發'],
+  ['本地预览账号（未连接后端）', 'Preview account (no backend)', '本機預覽帳號（未連線後端）'],
+  ['GitHub Pages 静态预览，不保存登录会话；真实账号中心需部署到后端服务器。', 'This static preview does not save sessions. A real account center requires a backend.', 'GitHub Pages 靜態預覽不儲存登入工作階段；實際帳號中心需部署至後端伺服器。'],
+  ['GitHub Pages 静态预览，不能保存账号或校验密码；真实登录需部署到后端服务器。', 'This static preview cannot save accounts or verify passwords. To enable login, deploy a backend.', 'GitHub Pages 靜態預覽無法儲存帳號或驗證密碼；實際登入需部署至後端伺服器。'],
+  ['浅色主题', 'Light theme', '淺色主題'],
+  ['欢迎 · 本地网站原型', 'Welcome · Local Website', '歡迎 · 本機網站原型'],
+  ['首页', 'Home', '首頁'], ['公告', 'Notices', '公告'], ['方案', 'Setup', '方案'], ['登录', 'Log in', '登入'],
+  ['网站语言', 'Site language', '網站語言'], ['第三方平台', 'Platforms', '第三方平台'],
+  ['第三方平台链接', 'External platform links', '第三方平台連結'],
+  ['抖音', 'Douyin', '抖音'], ['快手', 'Kuaishou', '快手'], ['小红书', 'Xiaohongshu', '小紅書'], ['B站', 'Bilibili', 'B 站'],
+  ['本地电脑部署 · 网页原型', 'Local deployment · Web prototype', '本機部署 · 網頁原型'],
+  ['欢迎使用你的', 'Welcome to your', '歡迎使用你的'], ['本地网站', 'local website', '本機網站'],
+  ['从这里进入你的本地网站。现在可以注册和登录，其他功能后续按需加入。', 'Get started with your local website. Create an account or log in. More features can be added later.', '從這裡進入你的本機網站。現在可以註冊和登入，其他功能日後可按需加入。'],
+  ['进入系统', 'Get started', '進入系統'], ['网站公告', 'Site notices', '網站公告'],
+  ['功能方向待定', 'Features to come', '功能方向待定'],
+  ['先保留通用主界面，后续再扩展网站功能。', 'This is the starting page. More features can be added later.', '先保留通用首頁，日後再擴充網站功能。'],
+  ['目前已上线账号功能。工具、内容或工作台等业务模块还未确定。', 'Accounts are available. Tools, content and workspace features are still undecided.', '目前已開放帳號功能。工具、內容或工作台等功能尚未確定。'],
+  ['账号入口', 'Your account', '帳號入口'],
+  ['可用邮箱注册或登录。忘记密码时，可凭恢复码重设。', 'Sign up or log in with email. Use your recovery code to reset your password.', '可用電子郵件註冊或登入。忘記密碼時，可憑復原碼重設。'],
+  ['本地服务器承载', 'Local hosting', '本機伺服器'],
+  ['网站在本机运行，暂未开放局域网和外网访问。', 'The site runs on this computer and is not accessible on your network or the internet.', '網站在本機執行，暫未開放區域網路及網際網路存取。'],
+  ['启动窗口需保持开启；关闭后会停止服务，已注册的账号会留在本机。', 'Keep the launch window open to run the site. Closing it stops the server, but your account stays saved.', '請保持啟動視窗開啟；關閉後會停止服務，已註冊的帳號仍會留在本機。'],
+  ['账号功能已可用，其他业务模块待定。', 'Accounts are available. Other features are still undecided.', '帳號功能已開放，其他功能待定。'],
+  ['正在加载', 'Loading', '載入中'], ['返回首页', 'Back to home', '返回首頁'],
+  ['欢迎回来', 'Welcome back', '歡迎回來'], ['登录后进入你的本地网站系统', 'Log in to your local website.', '登入後即可進入你的本機網站'],
+  ['邮箱', 'Email', '電子郵件'], ['请输入邮箱', 'Enter your email address', '請輸入電子郵件'], ['密码', 'Password', '密碼'],
+  ['请输入密码', 'Enter your password', '請輸入密碼'], ['记住我', 'Remember me', '記住我'], ['忘记密码？', 'Forgot password?', '忘記密碼？'],
+  ['还没有账号？', 'No account yet?', '還沒有帳號？'], ['立即注册', 'Sign up', '立即註冊'],
+  ['注册', 'Sign up', '註冊'], ['创建账号', 'Create an account', '建立帳號'],
+  ['使用邮箱注册本机账号，不会发送验证邮件。', 'Sign up for a local account with your email. No verification email is sent.', '使用電子郵件註冊本機帳號，不會寄送驗證信。'],
+  ['至少 8 个字符', 'At least 8 characters', '至少 8 個字元'], ['已有账号？', 'Already have an account?', '已有帳號？'],
+  ['请保存这组恢复码，它只显示这一次。', 'Save this recovery code. It is shown only once.', '請保存這組復原碼，它只會顯示一次。'],
+  ['已保存，前往登录 →', 'Saved it. Go to login →', '已保存，前往登入 →'], ['返回登录', 'Back to login', '返回登入'],
+  ['重设密码', 'Reset password', '重設密碼'], ['新密码', 'New password', '新密碼'], ['恢复码', 'Recovery code', '復原碼'],
+  ['输入注册邮箱和之前保存的恢复码。本站暂不发送重设邮件。', 'Enter your account email and saved recovery code. This site does not send password reset emails.', '輸入註冊時的電子郵件及先前保存的復原碼。本站暫不寄送密碼重設信。'],
+  ['账号中心', 'Account', '帳號中心'], ['你已登录本地网站。', 'You are logged in to the local website.', '你已登入本機網站。'],
+  ['当前账号：', 'Signed in as: ', '目前帳號：'], ['其他网站功能待定。', 'Other site features are still undecided.', '其他網站功能待定。'], ['退出登录', 'Log out', '登出'],
+  ['请求来源不正确。', 'Invalid request origin.', '請求來源不正確。'], ['尝试次数过多，请稍后再试。', 'Too many attempts. Please try again later.', '嘗試次數過多，請稍後再試。'],
+  ['提交格式无效。', 'Invalid submission format.', '提交格式無效。'], ['请输入有效的邮箱地址。', 'Enter a valid email address.', '請輸入有效的電子郵件地址。'],
+  ['请输入密码。', 'Enter your password.', '請輸入密碼。'], ['密码须为 8 至 128 个字符。', 'Use a password between 8 and 128 characters.', '密碼須為 8 至 128 個字元。'],
+  ['邮箱或密码不正确。', 'Incorrect email or password.', '電子郵件或密碼不正確。'], ['邮箱或恢复码不正确。', 'Incorrect email or recovery code.', '電子郵件或復原碼不正確。'],
+  ['该邮箱已注册，请直接登录。', 'This email is already registered. Please log in.', '此電子郵件已註冊，請直接登入。'],
+  ['注册成功。', 'Account created.', '註冊成功。'],
+  ['密码已重设，旧恢复码和该账号的旧登录会话已失效。', 'Password reset. The old recovery code and previous sessions are no longer valid.', '密碼已重設，舊復原碼及先前的登入工作階段均已失效。'],
+  ['服务暂时无法处理，请稍后再试。', 'The server could not process the request. Please try again later.', '服務暫時無法處理，請稍後再試。'],
+  ['无法连接本地服务，请确认启动窗口仍在运行。', 'Could not reach the local server. Check that the launch window is still running.', '無法連線至本機服務，請確認啟動視窗仍在執行。'],
+  ['GitHub Pages 静态页面预览；账号注册、登录和数据库接口需要后端服务。', 'GitHub Pages static preview; signup, login and database features need a backend service.', 'GitHub Pages 靜態預覽；註冊、登入與資料庫功能需要後端服務。'],
+  ['当前 Pages 版本只展示界面，不能保存账号或校验密码。', 'This Pages version only shows the UI; it cannot save accounts or verify passwords.', '目前 Pages 版本只展示介面，無法儲存帳號或驗證密碼。'],
+  ['GitHub Pages 不运行后端和数据库；登录功能需部署到支持 Node/数据库的服务器。', 'GitHub Pages does not run a backend or database; login needs a server with Node/database support.', 'GitHub Pages 不執行後端與資料庫；登入功能需部署到支援 Node/資料庫的伺服器。'],
+  ['这是 GitHub Pages 静态预览页。真实登录状态、账号数据和验证码需要后端服务与数据库支持。', 'This is a GitHub Pages static preview. Real login state, account data and verification codes need a backend service and database.', '這是 GitHub Pages 靜態預覽頁。真實登入狀態、帳號資料與驗證碼需要後端服務與資料庫支援。']
+];
+const localeCopy = new Map(localeRows.map(([zh, en, tw]) => [zh, { en, 'zh-TW': tw }]));
+const languageGroups = [...document.querySelectorAll('.uv-radio-group, [data-site-language]')];
+const languages = ['zh-CN', 'en', 'zh-TW'];
+const filePreview = location.protocol === 'file:';
+let currentLanguage = 'zh-CN';
+function readLanguage() {
+  const query = filePreview && new URLSearchParams(location.search).get('lang');
+  if (languages.includes(query)) return query;
+  try {
+    const saved = localStorage.getItem('site-language');
+    if (languages.includes(saved)) return saved;
+  } catch {}
+  return currentLanguage;
+}
+function siteText(source) { return localeCopy.get(source)?.[currentLanguage] ?? source; }
+const localize = [];
+const textNodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+while (textNodes.nextNode()) {
+  const node = textNodes.currentNode;
+  if (node.parentElement.closest('.uv-radio-group, [data-site-language], script, style')) continue;
+  const original = node.nodeValue;
+  const key = original.trim();
+  if (localeCopy.has(key)) localize.push(() => { node.nodeValue = original.replace(key, () => siteText(key)); });
+}
+for (const el of document.querySelectorAll('[aria-label], [placeholder], img[alt]')) {
+  for (const attr of ['aria-label', 'placeholder', 'alt']) {
+    const original = el.getAttribute(attr);
+    if (localeCopy.has(original)) localize.push(() => el.setAttribute(attr, siteText(original)));
+  }
+}
+function setSiteMessage(element, source) {
+  element.dataset.siteMessage = source;
+  element.textContent = siteText(source);
+}
+const titleParts = document.title.split(' · 映刻 Studio');
+function applySiteLanguage() {
+  document.documentElement.lang = currentLanguage;
+  document.title = [siteText(titleParts[0]), ...titleParts.slice(1)].join(' · 映刻 Studio');
+  for (const update of localize) update();
+  for (const el of document.querySelectorAll('[data-site-message]')) el.textContent = siteText(el.dataset.siteMessage);
+  for (const group of languageGroups) {
+    if (group.tagName === 'SELECT') group.value = currentLanguage;
+    else {
+      const radio = [...group.querySelectorAll('input')].find(input => input.value === currentLanguage);
+      if (radio) radio.checked = true;
+    }
+  }
+}
+function syncLanguage() { currentLanguage = readLanguage(); applySiteLanguage(); }
+for (const group of languageGroups) group.addEventListener('change', event => {
+  const selected = event.target.value;
+  if (!languages.includes(selected)) return;
+  currentLanguage = selected;
+  try { localStorage.setItem('site-language', selected); } catch {}
+  if (filePreview) {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', selected);
+    try { history.replaceState(null, '', url); } catch {}
+  }
+  applySiteLanguage();
+});
+if (filePreview) document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  const href = link?.getAttribute('href');
+  if (!href || href.startsWith('#')) return;
+  const url = new URL(link.href);
+  if (url.protocol !== 'file:') return;
+  url.searchParams.set('lang', currentLanguage);
+  link.href = url.href;
+}, true);
+window.addEventListener('pageshow', syncLanguage);
+window.addEventListener('storage', event => { if (event.key === 'site-language' || event.key === null) syncLanguage(); });
+syncLanguage();
+
+
+const platformGrid = document.querySelector('.platform-grid');
+if (platformGrid) {
+  const status = document.querySelector('[data-platform-status]');
+  const states = new WeakMap();
+  function update(card) {
+    const s = states.get(card);
+    const open = s.pinned || (s.hovered && !s.dismissed);
+    const hit = card.querySelector('[data-platform-open]');
+    const face = card.querySelector('.download-card-release');
+    card.classList.toggle('is-flipped', open);
+    hit.setAttribute('aria-expanded', String(open));
+    if (!open && face.contains(document.activeElement)) hit.focus({ preventScroll: true });
+    face.inert = !open;
+  }
+  function close(card) {
+    const s = states.get(card);
+    s.pinned = false;
+    s.dismissed = s.hovered;
+    update(card);
+  }
+  for (const card of platformGrid.querySelectorAll('[data-platform-card]')) {
+    const s = { hovered: false, pinned: false, dismissed: false };
+    states.set(card, s);
+    const stage = card.querySelector('.download-stage');
+    stage.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse') return;
+      s.hovered = true;
+      update(card);
+    });
+    stage.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'mouse') return;
+      s.hovered = s.dismissed = false;
+      update(card);
+    });
+  }
+  platformGrid.addEventListener('click', event => {
+    const stage = event.target.closest('.download-stage');
+    const card = stage?.closest('[data-platform-card]');
+    if (!card) return;
+    const download = event.target.closest('[data-platform-download]');
+    if (download) {
+      setSiteMessage(status, download.dataset.platformDownload);
+      return;
+    }
+    if (card.classList.contains('is-flipped')) { close(card); return; }
+    const s = states.get(card);
+    s.pinned = true;
+    update(card);
+    if (!event.detail) card.querySelector('[data-platform-download]').focus({ preventScroll: true });
+  });
+  platformGrid.addEventListener('keydown', event => {
+    const card = event.target.closest('[data-platform-card].is-flipped');
+    if (card && event.key === 'Escape') { event.preventDefault(); close(card); }
+  });
+  document.addEventListener('pointerdown', event => {
+    for (const card of platformGrid.querySelectorAll('.platform-card.is-flipped')) {
+      if (states.get(card).pinned && !card.contains(event.target)) close(card);
+    }
+  });
+}
+
+/* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
+   When publishing, copy this shared script and stylesheet to github-pages/assets. */
+const studioReleases = [
+  { version: '2026.12.3.8', title: ['主页新增软件预览位','Homepage preview slots added','首頁新增軟體預覽區'], points: [
+    ['在版本公告下方加入两张渐变卡，保留旋转展开动效。','Added two gradient cards below the release shortcuts with a rotating reveal.','在版本公告下方加入兩張漸層卡片，保留旋轉展開動畫。'],
+    ['软件截图暂时留空，等待应用完成后补充。','Screenshot slots are empty until the app is ready.','軟體截圖暫時留白，待應用程式完成後補上。'] ] },
+  { version: '2026.12.3.7', title: ['社交平台入口更新','Social links updated','社群平台入口更新'], points: [
+    ['小红书和抖音改为开发者提供的个人分享链接，快手和 B 站保持原样。','Xiaohongshu and Douyin now use the developer’s share links. Kuaishou and Bilibili are unchanged.','小紅書與抖音改為開發者提供的個人分享連結，快手與 B 站維持原樣。'],
+    ['保留原有展开动效，并完善触屏和键盘操作。','Kept the reveal animation and improved touch and keyboard controls.','保留原有展開動效，並改善觸控與鍵盤操作。'] ] },
+  { version: '2026.12.3.6', title: ['公告版本分组','Release notes grouped','公告版本分組'], points: [
+    ['第一个卡包显示当前版本，第二个卡包集中显示以前的版本。','The first card opens the current release; the second groups all past releases.','第一個卡包顯示目前版本，第二個卡包集中顯示以前的版本。'],
+    ['保留版本搜索、文件夹展开与公告侧滑。','Kept version search, the folder opening animation, and slide-out notes.','保留版本搜尋、資料夾展開與公告側滑。'] ] },
+  { version: '2026.12.3.5', title: ['三平台卡面重绘','Platform cards redesigned','三平台卡面重繪'], points: [
+    ['使用原创设备图标和影像卡面，不嵌入平台官方标志。','Added original device icons and film-inspired artwork without vendor logos.','使用原創裝置圖示和影像卡面，不嵌入平台官方標誌。'],
+    ['保留翻面动画、卡内下载按钮以及手机和键盘操作。','Kept the flip animation, in-card download buttons, and touch and keyboard controls.','保留翻面動畫、卡內下載按鈕及觸控與鍵盤操作。'] ] },
+  { version: '2026.12.3.4', title: ['修复本地网站启动','Fixed local website startup','修復本機網站啟動'], points: [
+    ['默认端口被占用时，一键启动会改用空闲端口并打开实际地址。','The launcher now picks a free port if the default is busy and opens the correct address.','預設連接埠被占用時，一鍵啟動會改用可用的連接埠並開啟實際網址。'] ] },
+  { version: '2026.12.3.3', title: ['修复公告文件夹点击','Fixed release folder clicks','修復公告資料夾點擊'], points: [
+    ['点击关闭文件夹的任意位置都能打开，并增加明确的「打开文件夹」按钮。','The entire closed folder is now clickable, with an explicit Open folder button.','點擊關閉資料夾的任意位置皆可開啟，並新增明確的「開啟資料夾」按鈕。'],
+    ['保留原版展开动画、版本搜索和公告侧滑。','Kept the original opening animation, version search and slide-out notes.','保留原版展開動畫、版本搜尋和公告側滑。'] ] },
+  { version: '2026.12.3.2', title: ['恢复原版文件夹动效','Original folder animation restored','恢復原版資料夾動效'], points: [
+    ['恢复先打开文件夹、再选择版本的两步交互。','Restored the two-step flow: open the folder, then choose a release.','恢復先開啟資料夾、再選擇版本的兩步互動。'],
+    ['保留原版封面翻折、文件依次展开、扫光和计数动画。','Retained the original cover hinge, staggered files, shine and counter animations.','保留原版封面翻折、檔案依序展開、掃光和計數動畫。'],
+    ['选中文件后，桌面端公告从文件所在位置滑到右边，手机端在下方显示。','Selected notes slide out to the right on desktop and appear below the folder on mobile.','選取檔案後，桌面端公告從檔案所在位置滑到右側，手機端在下方顯示。'] ] },
+  { version: '2026.12.3.1', title: ['公告与下载页焕新','Release archive and download refresh','公告與下載頁更新'], points: [
+    ['加入文件夹式公告、独立开发计划和开发者 GitHub。','Added the folder-style release archive, a separate roadmap and the developer’s GitHub link.','新增資料夾式公告、獨立開發計畫和開發者 GitHub。'],
+    ['重新设计三平台卡面，保留原版翻面和卡内下载按钮。','Redesigned the platform card faces without changing their original flip or download buttons.','重新設計三平台卡面，保留原版翻面和卡內下載按鈕。'],
+    ['鼠标光效改为平滑跟随，停止移动时不再持续绘制。','The pointer glow now eases toward the cursor and stops updating at rest.','指標光效改為平滑跟隨，停止移動時不再持續繪製。'] ] },
+  { version: '2026.12.3.0', title: ['网站基础预览','Initial website preview','網站基礎預覽'], points: [
+    ['首页提供语言与昼夜切换。','Added language and light/dark controls to the homepage.','首頁提供語言與晝夜切換。'],
+    ['准备了 iOS、Windows、Android 下载入口；安装包尚未发布。','Prepared iOS, Windows and Android download areas; installers are not yet available.','準備了 iOS、Windows、Android 下載入口；安裝套件尚未發布。'] ] }
+];
+const studioDialog = document.querySelector('#studio-notes');
+if (studioDialog) {
+  const archive = studioDialog.querySelector('[data-archive]');
+  const roadmap = studioDialog.querySelector('[data-roadmap]');
+  const detail = studioDialog.querySelector('[data-release-detail]');
+  const folder = studioDialog.querySelector('[data-original-folder]');
+  const toggle = folder.querySelector('.folder-toggle');
+  const search = folder.querySelector('.search-input');
+  const results = studioDialog.querySelector('[data-release-results]');
+  const hint = studioDialog.querySelector('[data-folder-hint]');
+  const openFolder = studioDialog.querySelector('[data-open-folder]');
+  const historyList = detail.querySelector('[data-history-list]');
+  const historyBack = detail.querySelector('[data-history-back]');
+  const points = detail.querySelector('[data-release-content]');
+  const versionLine = detail.querySelector('[data-release-version]');
+  const title = detail.querySelector('h3');
+  const current = studioReleases[0];
+  const past = studioReleases.slice(1);
+  const currentCard = folder.querySelector('.file-1');
+  const pastCard = folder.querySelector('.file-2');
+  const files = [currentCard, pastCard];
+  const smallMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let opener, closeTimer, incoming, selected;
+  const textFor = copy => copy[languages.indexOf(currentLanguage)] ?? copy[0];
+  folder.querySelector('.counter-number').textContent = String(studioReleases.length).padStart(2, '0');
+  function syncFolder() {
+    const open = toggle.checked;
+    const query = search.value.trim().toLowerCase();
+    search.tabIndex = open ? 0 : -1;
+    hint.hidden = !open;
+    openFolder.hidden = open;
+    for (const file of files) {
+      const isCurrent = file === currentCard;
+      const name = isCurrent ? '当前版本' : '历史版本';
+      file.disabled = !open || (!isCurrent && !past.length);
+      file.setAttribute('aria-hidden', String(!open));
+      file.setAttribute('aria-pressed', String(isCurrent ? selected === current : !!selected && selected !== current));
+      setSiteMessage(file.querySelector('.file-text'), name);
+      file.querySelector('.file-tag').textContent = isCurrent ? 'v' + current.version : String(past.length).padStart(2, '0');
+    }
+    results.hidden = !open || !query;
+    if (results.hidden) return;
+    const matches = studioReleases.filter(entry => (entry.version + ' ' + textFor(entry.title)).toLowerCase().includes(query));
+    results.replaceChildren(...matches.map(entry => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.release = entry.version;
+      b.textContent = 'v' + entry.version + ' · ' + textFor(entry.title); return b;
+    }));
+    if (!matches.length) { const msg = document.createElement('p'); setSiteMessage(msg, '没有匹配的版本'); results.append(msg); }
+  }
+  function closeDocument() {
+    incoming?.cancel(); selected = undefined; detail.hidden = true;
+    archive.classList.remove('has-document'); archive.style.removeProperty('--release-detail-height');
+  }
+  function sizeDocument() {
+    if (!detail.hidden) archive.style.setProperty('--release-detail-height', (detail.offsetHeight + 64) + 'px');
+  }
+  function showHistory(source) {
+    selected = 'history';
+    versionLine.hidden = points.hidden = historyBack.hidden = true;
+    setSiteMessage(title, '历史版本');
+    historyList.hidden = false;
+    historyList.replaceChildren(...past.map(entry => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      const badge = document.createElement('span');
+      const heading = document.createElement('strong');
+      button.type = 'button'; button.dataset.release = entry.version;
+      badge.textContent = 'v' + entry.version; heading.textContent = textFor(entry.title);
+      button.append(badge, heading); row.append(button); return row;
+    }));
+    revealDocument(source);
+  }
+  function showRelease(entry, source) {
+    selected = entry;
+    delete title.dataset.siteMessage;
+    versionLine.hidden = points.hidden = false;
+    historyList.hidden = true; historyBack.hidden = entry === current;
+    versionLine.textContent = 'v' + entry.version;
+    title.textContent = textFor(entry.title);
+    points.replaceChildren(...entry.points.map(copy => {
+      const item = document.createElement('li'); item.textContent = textFor(copy); return item;
+    }));
+    revealDocument(source);
+  }
+  function revealDocument(source) {
+    const from = source.getBoundingClientRect();
+    incoming?.cancel();
+    detail.hidden = false; archive.classList.add('has-document'); sizeDocument(); syncFolder();
+    const destination = detail.getBoundingClientRect();
+    if (detail.animate) {
+      const dx = from.x + from.width / 2 - destination.x - destination.width / 2;
+      const dy = from.y + from.height / 2 - destination.y - destination.height / 2;
+      incoming = detail.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.34,.24)', opacity: 0 },
+        { transform: 'translate(' + (dx * .75) + 'px,' + (dy * .55) + 'px) scale(.73,.58)', opacity: .62, offset: .29 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+    }
+    title.focus({ preventScroll: true });
+    const scrollIfNeeded = () => { if (!detail.hidden && matchMedia('(max-width: 640px)').matches) detail.scrollIntoView({ block: 'nearest', behavior: smallMotion.matches ? 'instant' : 'smooth' }); };
+    if (incoming) incoming.finished.then(scrollIfNeeded, () => {});
+    else scrollIfNeeded();
+  }
+  function openStudio(mode, trigger) {
+    if (studioDialog.open) return;
+    opener = trigger; roadmap.hidden = mode !== 'roadmap'; archive.hidden = !roadmap.hidden;
+    studioDialog.classList.toggle('is-release-archive', roadmap.hidden);
+    toggle.checked = false; search.value = ''; closeDocument(); syncFolder();
+    setSiteMessage(studioDialog.querySelector('[data-dialog-title]'), roadmap.hidden ? '版本公告' : '开发路线图');
+    document.dispatchEvent(new Event('studio:dialog-open'));
+    studioDialog.showModal(); studioDialog.scrollTop = 0;
+    void studioDialog.offsetWidth;
+    studioDialog.classList.add('is-visible');
+  }
+  function dismiss() {
+    if (!studioDialog.open || closeTimer) return;
+    studioDialog.classList.remove('is-visible');
+    closeTimer = setTimeout(() => { closeTimer = 0; studioDialog.close(); opener?.focus({ preventScroll: true }); }, smallMotion.matches && archive.hidden ? 100 : 260);
+  }
+  for (const trigger of document.querySelectorAll('[data-open-studio]')) trigger.addEventListener('click', event => {
+    event.preventDefault(); openStudio(trigger.dataset.openStudio, trigger);
+  });
+  toggle.addEventListener('change', () => {
+    if (!toggle.checked) { search.value = ''; closeDocument(); }
+    syncFolder();
+  });
+  openFolder.addEventListener('click', () => {
+    if (toggle.checked) return;
+    toggle.focus({ preventScroll: true });
+    toggle.click();
+  });
+  search.addEventListener('input', syncFolder);
+  currentCard.addEventListener('click', () => showRelease(current, currentCard));
+  pastCard.addEventListener('click', () => showHistory(pastCard));
+  historyBack.addEventListener('click', () => showHistory(pastCard));
+  archive.addEventListener('click', event => {
+    const button = event.target.closest('[data-release]');
+    const entry = studioReleases.find(release => release.version === button?.dataset.release);
+    if (entry && toggle.checked) showRelease(entry, button);
+  });
+  window.addEventListener('resize', sizeDocument);
+  studioDialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+  studioDialog.addEventListener('click', event => { if (event.target === studioDialog || event.target.closest('[data-dialog-close]')) dismiss(); });
+}

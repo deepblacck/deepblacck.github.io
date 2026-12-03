@@ -284,10 +284,10 @@ function setSiteMessage(element, source) {
   element.dataset.siteMessage = source;
   element.textContent = siteText(source);
 }
-const titleParts = document.title.split(' · 映刻 Studio');
+const titleParts = document.title.split(' · Yingke Studio');
 function applySiteLanguage() {
   document.documentElement.lang = currentLanguage;
-  document.title = [siteText(titleParts[0]), ...titleParts.slice(1)].join(' · 映刻 Studio');
+  document.title = [siteText(titleParts[0]), ...titleParts.slice(1)].join(' · Yingke Studio');
   for (const update of localize) update();
   for (const el of document.querySelectorAll('[data-site-message]')) el.textContent = siteText(el.dataset.siteMessage);
   for (const group of languageGroups) {
@@ -389,6 +389,12 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  {version:'2026.12.3.18',title:['统一英文品牌名','English brand name','統一英文品牌名稱'],points:[
+    ['网站的软件名统一为 Yingke Studio。','The website now uses the name Yingke Studio consistently.','網站的軟體名稱統一為 Yingke Studio。'],
+    ['本地个人页明确标出内部身份和数据分析入口。','The local profile clearly marks internal access and provides an analytics shortcut.','本機個人頁明確標示內部身分與資料分析入口。'] ]},
+  { version: '2026.12.3.17', title: ['本地内部统计与账号找回','Local operations and account recovery','本機內部統計與帳號復原'], points: [
+    ['本地内部账号可在个人页查看浏览、入口点击与注册汇总。','Local internal accounts can view aggregate visits, entry clicks, and registrations.','本機內部帳號可在個人頁查看瀏覽、入口點擊與註冊彙總。'],
+    ['内部账号支持独立恢复码；普通用户的页面和八位密码要求不变。','Internal accounts have separate recovery codes; regular accounts keep their existing page and eight-character password minimum.','內部帳號支援獨立復原碼；一般使用者的頁面及八字元密碼要求不變。'] ] },
   { version: '2026.12.3.16', title: ['原版动效恢复入口','Restore original motion','還原原版動畫'], points: [
     ['系统开启减少动态时，可在站内恢复信封、地球、场景卡和星空的原版动效。','When reduced motion is enabled, restore the original envelope, globe, use-case card, and starfield motion from the site.','系統開啟減少動態時，可在站內還原信封、地球、使用情境卡與星空的原版動畫。'] ] },
   { version: '2026.12.3.15', title: ['星空背景与交互动效更新','Starfield and interaction update','星空背景與互動動畫更新'], points: [

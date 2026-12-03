@@ -403,6 +403,8 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  {version:'2026.12.3.21',title:['反馈弹窗版式与对比度优化','Feedback layout and contrast','意見回饋版面與對比度優化'],points:[
+    ['本地反馈改为方形双栏，改善文字对比和复制反馈，手机自动改为单栏。','Local feedback uses a square two-column layout with clearer text and copy feedback, stacking on phones.','本機意見回饋改為方形雙欄，提高文字對比並改善複製回饋，手機自動改為單欄。'] ]},
   {version:'2026.12.3.20',title:['网页邮箱与功能进度','Webmail and feature progress','網頁郵箱與功能進度'],points:[
     ['本地反馈可生成草稿并选择 QQ 或网易网页邮箱，不再自动打开系统邮件。','Local feedback offers a draft with QQ and NetEase webmail, without automatically launching a mail app.','本機意見回饋可產生草稿並選擇 QQ 或網易網頁郵箱，不再自動開啟系統郵件。'],
     ['开发计划补充录屏、视频、图像、音频和字幕等功能方向，并标明参考与待验证状态。','The roadmap now tracks recording, video, images, audio, and captions, with reference and evaluation status.','開發計畫補充錄影、影片、影像、音訊及字幕等方向，並標明參考與待驗證狀態。'] ]},

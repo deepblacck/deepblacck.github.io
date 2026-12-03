@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="assets/site-theme.js?v=2026.12.4.0"></script>
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/icon-128.png" />
+  <title>个人资料 · FrameBloom</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: rgba(255, 255, 255, 0.06);
+      --text: #f2f4f8;
+      --muted: #9aa3b2;
+      --line: rgba(255, 255, 255, 0.1);
+      --field: rgba(255, 255, 255, 0.05);
+      --accent: #7c8cff;
+      --accent-2: #b49bff;
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 背景：极简渐变 + 细网格，不套用旧聊天背景图 */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 78% 16%, rgba(124, 140, 255, 0.22), transparent 34%),
+        radial-gradient(circle at 16% 84%, rgba(180, 155, 255, 0.14), transparent 32%),
+        linear-gradient(180deg, #12151c 0%, #0f1115 100%);
+    }
+
+    .bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 78%);
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      min-width: 0;
+      background: rgba(27, 31, 39, 0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 42px 38px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--theme-primary-a), var(--theme-primary-b));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .brand-name { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; }
+
+    h1 {
+      font-size: 28px;
+      letter-spacing: -0.8px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+
+    .field { margin-bottom: 20px; }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 0 16px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: rgba(124, 140, 255, 0.6);
+      background: rgba(124, 140, 255, 0.07);
+    }
+
+    .input-wrap .icon { color: var(--muted); width: 18px; text-align: center; }
+
+    .input-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 15px 0;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .input-wrap input::placeholder { color: #7c8595; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 2px 0 24px;
+      font-size: 14px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .remember input { accent-color: var(--accent); }
+
+    .link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .link:hover { text-decoration: underline; }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--theme-primary-a), var(--theme-primary-b));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .signup {
+      text-align: center;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form-status { margin-top: 14px; line-height: 1.5; color: #ffc1cf; font-size: 14px; }
+    .form-status:empty { display: none; }
+    .recovery { margin: 16px 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; line-height: 1.6; }
+    .recovery code { display: block; margin: 8px 0; overflow-wrap: anywhere; color: #e2d8ff; user-select: all; }
+    .back { display: block; margin-top: 18px; text-align: center; }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+    @media (max-width: 480px) {
+      .card { padding: 32px 24px; border-radius: 22px; }
+      .row { flex-wrap: wrap; }
+    }
+    @media (max-width: 360px) {
+      body { padding-inline: 14px; }
+      .card { padding-inline: 20px; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/starfield.css?v=2026.12.4.0">
+  <link rel="stylesheet" href="assets/site-ui.css?v=2026.12.4.0">
+  <link rel="stylesheet" href="assets/studio-controls.css">
+  <script defer src="assets/site-ui.js?v=2026.12.4.0"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="theme-daywash"></div></div>
+
+  <div class="sf-container" aria-hidden="true"><div class="sf-stars"></div><div class="sf-stars2"></div><div class="sf-stars3"></div></div>
+  <main class="card">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><img src="logo-main.png" alt="FrameBloom Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
+      <div class="brand-name">FrameBloom</div>
+    </div>
+
+    <h1>个人资料</h1>
+<p class="subtitle">以下信息仅保存在这台设备的浏览器中，不会上传到服务器。</p>
+<form id="local-profile-form" novalidate>
+  <div class="field">
+    <label for="local-email">当前账号</label>
+    <div class="input-wrap"><span class="icon">✉</span><strong id="local-email" style="padding:15px 0;flex:1;min-width:0;overflow-wrap:anywhere"></strong></div>
+  </div>
+  <div class="field">
+    <label for="local-name">昵称</label>
+    <div class="input-wrap"><input id="local-name" name="name" maxlength="40" placeholder="输入昵称"></div>
+  </div>
+  <div class="field">
+    <label for="local-birthday">生日</label>
+    <div class="input-wrap"><input id="local-birthday" name="birthday" type="date"></div>
+  </div>
+  <button class="btn-primary" type="submit">保存资料</button>
+  <p class="form-status" id="profile-status" role="status"></p>
+</form>
+<div class="signup"><button type="button" class="link" id="local-logout" style="background:none;border:none;font-size:14px;cursor:pointer">退出登录</button></div>
+<div class="signup"><a class="link" href="index.html">返回首页</a></div>
+    <a class="link back" href="index.html">返回首页</a>
+  </main>
+  <script src="assets/local-auth.js" defer></script><script src="assets/local-profile.js" defer></script>
+  <aside class="site-loader" role="status" hidden>
+    <span class="loader-name">正在加载</span>
+    <div class="loader-word" aria-hidden="true">
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+      <span class="loader-band"><span>Loading</span></span>
+    </div>
+    <div class="loader-track" aria-hidden="true"></div>
+  </aside>
+</body>
+</html>
+

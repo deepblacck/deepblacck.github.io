@@ -221,16 +221,29 @@
   <div class="sf-container" aria-hidden="true"><div class="sf-stars"></div><div class="sf-stars2"></div><div class="sf-stars3"></div></div>
   <main class="card">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><img src="assets/logo-main.png" alt="FrameBloom Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
+      <div class="brand-mark" aria-hidden="true"><img src="logo-main.png" alt="FrameBloom Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
       <div class="brand-name">FrameBloom</div>
     </div>
 
-    <h1>欢迎回来</h1><p class="subtitle">当前为 GitHub Pages 静态预览，账号注册、登录和数据库功能需要后端服务支持，暂不可用。</p>
-<p class="recovery" style="overflow-wrap:anywhere">静态版仅展示界面，不能保存账号或校验密码。真实登录请在本机启动后端服务后访问。</p>
+    <h1 id="auth-title">欢迎回来</h1>
+<p class="subtitle" id="auth-subtitle">在这台设备上登录本地账号；账号与密码仅保存在本机浏览器。</p>
+<form id="local-auth-form" data-mode="login" novalidate>
+  <div class="field">
+    <label for="local-email">邮箱</label>
+    <div class="input-wrap"><span class="icon">✉</span><input id="local-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+  </div>
+  <div class="field">
+    <label for="local-password">密码</label>
+    <div class="input-wrap"><span class="icon">🔒</span><input id="local-password" name="password" type="password" autocomplete="current-password" placeholder="至少 6 位" required></div>
+  </div>
+  <button class="btn-primary" type="submit" id="local-submit">登录</button>
+  <p class="form-status" id="form-status" role="alert"></p>
+</form>
+<div class="signup"><span id="signup-hint">还没有账号？</span> <a class="link" href="#" id="toggle-auth">注册新账号</a></div>
 <div class="signup"><a class="link" href="index.html">返回首页</a></div>
     <a class="link back" href="index.html">返回首页</a>
   </main>
-  
+  <script src="assets/local-auth.js" defer></script><script src="assets/local-login.js" defer></script>
   <aside class="site-loader" role="status" hidden>
     <span class="loader-name">正在加载</span>
     <div class="loader-word" aria-hidden="true">

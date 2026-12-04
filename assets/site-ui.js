@@ -298,10 +298,10 @@ function setSiteMessage(element, source) {
   element.dataset.siteMessage = source;
   element.textContent = siteText(source);
 }
-const titleParts = document.title.split(' · FrameBloom');
+const titleParts = document.title.split(' · MotionBloom Studio');
 function applySiteLanguage() {
   document.documentElement.lang = currentLanguage;
-  document.title = [siteText(titleParts[0]), ...titleParts.slice(1)].join(' · FrameBloom');
+  document.title = [siteText(titleParts[0]), ...titleParts.slice(1)].join(' · MotionBloom Studio');
   for (const update of localize) update();
   for (const el of document.querySelectorAll('[data-site-message]')) el.textContent = siteText(el.dataset.siteMessage);
   for (const group of languageGroups) {
@@ -403,6 +403,8 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  {version:'2026.12.4.3',title:['新名称与 M 图标','New name and M icon','新名稱與 M 圖示'],points:[
+    ['桌面预览版与官网展示统一使用 MotionBloom Studio 和新的彩色 M 图标。','The desktop preview and website now use MotionBloom Studio and the new colorful M icon.','桌面預覽版與官網展示統一採用 MotionBloom Studio 和新的彩色 M 圖示。'] ]},
   {version:'2026.12.4.2',title:['公告搜索位置调整','Release search positioning','公告搜尋位置調整'],points:[
     ['搜索框移到文件夹正上方并缩小，不再遮挡文件卡片。','Moved the compact search field above the folder so it no longer overlaps the release cards.','搜尋框移至資料夾正上方並縮小，不再遮擋版本卡片。'] ]},
   {version:'2026.12.4.1',title:['手机语言布局与交互优化','Mobile layout and interaction update','手機語言版面與互動優化'],points:[

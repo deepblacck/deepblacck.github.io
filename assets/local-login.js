@@ -1,5 +1,5 @@
 'use strict';
-/* 静态本地登录页：普通登录 / 注册 / 内部账号入口，数据存浏览器本地 */
+/* 云端登录页：普通登录 / 注册 / 内部账号入口，认证与资料均走 Supabase */
 (function () {
   const form = document.querySelector('#local-auth-form');
   if (!form) return;
@@ -27,14 +27,14 @@
     },
     register: {
       title: '创建账号',
-      subtitle: '使用邮箱注册本机账号，不会发送验证邮件。',
+      subtitle: '使用邮箱注册云端账号，资料可跨设备同步。',
       button: '注册',
       hint: '已有账号？',
       toggle: '返回登录'
     },
     internal: {
       title: '内部账号登录',
-      subtitle: '仅限两位站点运营人员。',
+      subtitle: '内部账号与普通账号在同一入口直接登录。',
       button: '登录',
       hint: '普通用户登录？',
       toggle: '返回普通登录'
@@ -51,12 +51,6 @@
     toggle.textContent = c.toggle;
     passInput.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
     status.textContent = '';
-  }
-
-  // 已登录直接进用户页
-  if (window.LocalAuth && LocalAuth.current()) {
-    location.assign('local-profile.html');
-    return;
   }
 
   // 显示 / 隐藏密码
@@ -85,7 +79,7 @@
 
   forgotLink?.addEventListener('click', event => {
     event.preventDefault();
-    status.textContent = '本地静态版本不支持找回密码；请在本机后端服务中凭恢复码重设。';
+    status.textContent = '如需找回密码，请联系站长在后台重置。';
   });
 
   form.addEventListener('submit', async event => {
@@ -101,13 +95,27 @@
         ? await LocalAuth.register(email, password)
         : await LocalAuth.login(email, password);
       if (!result.ok) { status.textContent = result.message; return; }
+      if (result.needsConfirm) { status.textContent = result.message; return; }
       location.assign('local-profile.html');
     } catch {
-      status.textContent = '本地登录不可用，请换用最新版浏览器或本机后端服务。';
+      status.textContent = '登录服务暂时不可用，请换用最新版浏览器或稍后重试。';
     } finally {
       submitBtn.disabled = false;
     }
   });
+
+  // 恢复已有会话；未配置云端时给出提示并锁定表单
+  (async () => {
+    await LocalAuth.init();
+    if (LocalAuth.current()) {
+      location.assign('local-profile.html');
+      return;
+    }
+    if (!LocalAuth.configured()) {
+      status.textContent = '云端服务尚未配置，请联系站长。';
+      submitBtn.disabled = true;
+    }
+  })();
 
   applyMode(form.dataset.mode || 'login');
 })();

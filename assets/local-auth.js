@@ -1,32 +1,30 @@
 'use strict';
 /*
- * 纯前端本地账号模块（过渡演示用）
- * - 账号、密码哈希、昵称生日只存在当前浏览器 localStorage
- * - 不连后端、不跨设备同步；换浏览器/清缓存即失效
- * - 密码用随机盐 + SHA-256 哈希，不存明文（WebCrypto 不可用时降级为简易散列）
+ * 云端账号模块（直连 Supabase）
+ * - 注册 / 登录 / 登出由 Supabase Auth 在服务端校验，密码由服务端哈希，前端不存密码或哈希
+ * - 昵称、生日等资料存数据库 profiles 表，按行级安全（RLS）只能读写本人记录
+ * - anonKey 公开属于 Supabase 设计预期；真正的访问控制由数据库 RLS 与服务端完成
+ * - 配置（url / anonKey）在 supabase-config.js；留空时页面提示“云端尚未配置”
  */
 (function () {
-  const KEY_ACCOUNTS = 'fb_local_accounts';
-  const KEY_SESSION = 'fb_local_session';
-  const KEY_SESSION_ROLE = 'fb_local_session_role';
+  let sb = null;
+  let currentUser = null;
+  let initPromise = null;
 
-  // 内置内部账号（静态演示用）。
-  // 口令以固定盐 + SHA-256 填入 passHash；passHash 留空表示该内部账号在静态版尚未启用。
-  // 注意：公开前端无法做真正的服务端保密，仅作过渡演示。
-  const INTERNAL_ACCOUNTS = [
-    { email: '2079708077@qq.com', salt: 'internal-static', passHash: '997494452e4f4a179a0fe003c401c625bf71ebef93d09f4b9d3cdaf2e7eda688', internal: true },
-    { email: '2281530776@qq.com', salt: 'internal-static', passHash: '997494452e4f4a179a0fe003c401c625bf71ebef93d09f4b9d3cdaf2e7eda688', internal: true }
-  ];
+  function cfg() { return window.SUPABASE_CONFIG || {}; }
 
-  function readJSON(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch { return fallback; }
+  function configured() {
+    const c = cfg();
+    return !!(c && c.url && c.anonKey);
   }
 
-  function writeJSON(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 隐私模式等场景忽略 */ }
+  function client() {
+    if (sb) return sb;
+    const c = cfg();
+    sb = window.supabase.createClient(c.url, c.anonKey, {
+      auth: { persistSession: true, autoRefreshToken: true }
+    });
+    return sb;
   }
 
   function normalizeEmail(email) {
@@ -37,115 +35,126 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
-  function genSalt() {
-    const arr = new Uint8Array(16);
-    crypto.getRandomValues(arr);
-    return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+  function friendlyError(error) {
+    if (!error) return '操作失败，请稍后重试。';
+    const msg = String(error.message || '');
+    const code = String(error.code || '');
+    if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) return '邮箱或密码不正确，请重试。';
+    if (/already (registered|exists)|already been registered/i.test(msg)) return '这个邮箱已注册，请直接登录。';
+    if (/email rate limit|too many/i.test(msg)) return '尝试次数过多，请稍后再试。';
+    if (/weak password|password should be/i.test(msg)) return '密码强度不足，请换一个更复杂的密码。';
+    if (/network|fetch|failed to fetch|timeout/i.test(msg)) return '网络连接失败，请检查网络后重试。';
+    return msg || '操作失败，请稍后重试。';
   }
 
-  async function sha256(text) {
-    if (crypto.subtle) {
-      const data = new TextEncoder().encode(text);
-      const buf = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
-    }
-    // 降级：简易散列（仅过渡演示，非安全散列）
-    let h = 5381;
-    for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
-    return 'f' + h.toString(16);
+  async function fetchProfile(authUser) {
+    if (!authUser) return null;
+    let data = null;
+    try {
+      const res = await client().from('profiles')
+        .select('email,name,birthday,role')
+        .eq('id', authUser.id)
+        .maybeSingle();
+      data = res.data;
+    } catch { data = null; }
+    const role = (data && data.role) || 'user';
+    return {
+      id: authUser.id,
+      email: authUser.email || (data && data.email) || '',
+      name: (data && data.name) || '',
+      birthday: (data && data.birthday) || '',
+      role,
+      internal: role === 'internal'
+    };
   }
 
-  function getAccounts() { return readJSON(KEY_ACCOUNTS, []); }
-
-  function saveAccounts(list) { writeJSON(KEY_ACCOUNTS, list); }
-
-  function findAccount(email) {
-    const e = normalizeEmail(email);
-    return getAccounts().find(a => a.email === e) || null;
-  }
-
-  function findInternal(email) {
-    const e = normalizeEmail(email);
-    return INTERNAL_ACCOUNTS.find(a => a.email === e) || null;
+  /* 页面加载时调用一次：恢复已有会话并拉取资料 */
+  async function init() {
+    if (!configured()) { currentUser = null; return null; }
+    if (initPromise) return initPromise;
+    initPromise = (async () => {
+      try {
+        const { data } = await client().auth.getSession();
+        const session = data && data.session;
+        currentUser = session && session.user ? await fetchProfile(session.user) : null;
+        client().auth.onAuthStateChange((_event, session) => {
+          if (!session) currentUser = null;
+        });
+      } catch { currentUser = null; }
+      return currentUser;
+    })();
+    return initPromise;
   }
 
   async function register(email, password) {
+    if (!configured()) return { ok: false, message: '云端服务尚未配置，请联系站长。' };
     email = normalizeEmail(email);
     if (!isValidEmail(email)) return { ok: false, message: '请输入正确的邮箱地址。' };
     if (!password || password.length < 8) return { ok: false, message: '密码至少需要 8 位。' };
-    if (findAccount(email)) return { ok: false, message: '这个邮箱已在本机注册，请直接登录。' };
 
-    const salt = genSalt();
-    const passHash = await sha256(salt + ':' + password);
-    const account = {
-      email,
-      salt,
-      passHash,
-      name: '',
-      birthday: '',
-      avatar: '',
-      createdAt: Date.now()
-    };
-    const list = getAccounts();
-    list.push(account);
-    saveAccounts(list);
-    writeJSON(KEY_SESSION, email);
-    writeJSON(KEY_SESSION_ROLE, 'user');
-    return { ok: true, message: '注册成功。', account };
+    let data, error;
+    try {
+      const res = await client().auth.signUp({ email, password });
+      data = res.data; error = res.error;
+    } catch (e) { error = e; }
+    if (error) return { ok: false, message: friendlyError(error) };
+
+    // 若项目开启了邮箱确认，注册后暂无会话，需用户去邮件点确认链接
+    if (data && data.user && !data.session) {
+      return { ok: true, needsConfirm: true, message: '注册成功，请查收邮件完成邮箱确认后再登录。' };
+    }
+    currentUser = data && data.user ? await fetchProfile(data.user) : null;
+    return { ok: true, message: '注册成功。', account: currentUser };
   }
 
   async function login(email, password) {
+    if (!configured()) return { ok: false, message: '云端服务尚未配置，请联系站长。' };
     email = normalizeEmail(email);
-    const internal = findInternal(email);
-    if (internal) {
-      if (!internal.passHash) return { ok: false, message: '内部账号尚未在静态版配置。' };
-      const passHash = await sha256(internal.salt + ':' + password);
-      if (passHash !== internal.passHash) return { ok: false, message: '密码不正确，请重试。' };
-      writeJSON(KEY_SESSION, email);
-      writeJSON(KEY_SESSION_ROLE, 'internal');
-      return { ok: true, message: '登录成功。', account: internal };
-    }
-    const acc = findAccount(email);
-    if (!acc) return { ok: false, message: '本机没有这个账号，请先注册。' };
-    const passHash = await sha256(acc.salt + ':' + password);
-    if (passHash !== acc.passHash) return { ok: false, message: '密码不正确，请重试。' };
-    writeJSON(KEY_SESSION, email);
-    writeJSON(KEY_SESSION_ROLE, 'user');
-    return { ok: true, message: '登录成功。', account: acc };
-  }
-
-  function logout() {
+    let data, error;
     try {
-      localStorage.removeItem(KEY_SESSION);
-      localStorage.removeItem(KEY_SESSION_ROLE);
-    } catch { /* ignore */ }
+      const res = await client().auth.signInWithPassword({ email, password });
+      data = res.data; error = res.error;
+    } catch (e) { error = e; }
+    if (error) return { ok: false, message: friendlyError(error) };
+    currentUser = data && data.user ? await fetchProfile(data.user) : null;
+    return { ok: true, message: '登录成功。', account: currentUser };
   }
 
-  function current() {
-    const email = readJSON(KEY_SESSION, null);
-    if (!email) return null;
-    return findInternal(email) || findAccount(email);
+  async function logout() {
+    try { if (sb) await sb.auth.signOut(); } catch { /* ignore */ }
+    currentUser = null;
   }
 
-  function saveProfile(email, patch) {
-    const session = readJSON(KEY_SESSION, null);
-    if (!session || session !== normalizeEmail(email)) return null;
-    const list = getAccounts();
-    const e = normalizeEmail(email);
-    const idx = list.findIndex(a => a.email === e);
-    if (idx < 0) return null;
-    list[idx] = { ...list[idx], ...patch };
-    saveAccounts(list);
-    return list[idx];
+  function current() { return currentUser; }
+
+  async function saveProfile(_email, patch) {
+    if (!currentUser) return null;
+    const updates = {
+      name: String(patch.name == null ? '' : patch.name).slice(0, 40),
+      birthday: patch.birthday || ''
+    };
+    let error;
+    try {
+      const res = await client().from('profiles')
+        .update(updates)
+        .eq('id', currentUser.id)
+        .select('name,birthday')
+        .maybeSingle();
+      error = res.error;
+    } catch (e) { error = e; }
+    if (error) return null;
+    currentUser = { ...currentUser, ...updates };
+    return currentUser;
   }
 
   window.LocalAuth = {
+    init,
     register,
     login,
     logout,
     current,
-    findAccount,
     saveProfile,
+    configured,
     normalizeEmail
   };
 })();

@@ -403,6 +403,8 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  {version:'2026.12.4.4',title:['内部 Windows 开发版下载','Internal Windows development download','內部 Windows 開發版下載'],points:[
+    ['本地内部账号新增 Windows x64 开发版下载页；公共下载页不变。','Local internal accounts have a Windows x64 development download page; public downloads are unchanged.','本機內部帳號新增 Windows x64 開發版下載頁；公開下載頁不變。'] ]},
   {version:'2026.12.4.3',title:['新名称与 M 图标','New name and M icon','新名稱與 M 圖示'],points:[
     ['桌面预览版与官网展示统一使用 MotionBloom Studio 和新的彩色 M 图标。','The desktop preview and website now use MotionBloom Studio and the new colorful M icon.','桌面預覽版與官網展示統一採用 MotionBloom Studio 和新的彩色 M 圖示。'] ]},
   {version:'2026.12.4.2',title:['公告搜索位置调整','Release search positioning','公告搜尋位置調整'],points:[

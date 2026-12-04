@@ -403,6 +403,8 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  {version:'2026.12.4.0',title:['版本搜索直达公告','Open release notes by version','版本搜尋直達公告'],points:[
+    ['输入完整版本号即可打开公告。支持大写 V、小写 v 或不加前缀。','Enter a full version number to open its release notes, with uppercase V, lowercase v, or no prefix.','輸入完整版本號即可開啟公告，支援大寫 V、小寫 v 或不加前綴。'] ]},
   {version:'2026.12.3.21',title:['反馈弹窗版式与对比度优化','Feedback layout and contrast','意見回饋版面與對比度優化'],points:[
     ['本地反馈改为方形双栏，改善文字对比和复制反馈，手机自动改为单栏。','Local feedback uses a square two-column layout with clearer text and copy feedback, stacking on phones.','本機意見回饋改為方形雙欄，提高文字對比並改善複製回饋，手機自動改為單欄。'] ]},
   {version:'2026.12.3.20',title:['网页邮箱与功能进度','Webmail and feature progress','網頁郵箱與功能進度'],points:[
@@ -494,9 +496,15 @@ if (studioDialog) {
   const pastCard = folder.querySelector('.file-2');
   const files = [currentCard, pastCard];
   const smallMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let opener, closeTimer, incoming, selected;
+  let opener, closeTimer, incoming, selected, searchTimer;
   const textFor = copy => copy[languages.indexOf(currentLanguage)] ?? copy[0];
   folder.querySelector('.counter-number').textContent = String(studioReleases.length).padStart(2, '0');
+  function findReleases(query) {
+    const versionPrefix = query.replace(/^v(?=\d)/, '');
+    const exact = studioReleases.find(entry => entry.version === versionPrefix);
+    return { exact, matches: studioReleases.filter(entry => entry.version.startsWith(versionPrefix) ||
+      ('v' + entry.version + ' ' + textFor(entry.title)).toLowerCase().includes(query)) };
+  }
   function syncFolder() {
     const open = toggle.checked;
     const query = search.value.trim().toLowerCase();
@@ -514,7 +522,7 @@ if (studioDialog) {
     }
     results.hidden = !open || !query;
     if (results.hidden) return;
-    const matches = studioReleases.filter(entry => (entry.version + ' ' + textFor(entry.title)).toLowerCase().includes(query));
+    const { matches } = findReleases(query);
     results.replaceChildren(...matches.map(entry => {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.release = entry.version;
       b.textContent = 'v' + entry.version + ' · ' + textFor(entry.title); return b;
@@ -544,7 +552,7 @@ if (studioDialog) {
     }));
     revealDocument(source);
   }
-  function showRelease(entry, source) {
+  function showRelease(entry, source, keepSearchFocus = false) {
     selected = entry;
     delete title.dataset.siteMessage;
     versionLine.hidden = points.hidden = false;
@@ -554,9 +562,10 @@ if (studioDialog) {
     points.replaceChildren(...entry.points.map(copy => {
       const item = document.createElement('li'); item.textContent = textFor(copy); return item;
     }));
-    revealDocument(source);
+    revealDocument(source, keepSearchFocus);
   }
-  function revealDocument(source) {
+  function revealDocument(source, keepSearchFocus = false) {
+    clearTimeout(searchTimer);
     const from = source.getBoundingClientRect();
     incoming?.cancel();
     detail.hidden = false; archive.classList.add('has-document'); sizeDocument(); syncFolder();
@@ -570,6 +579,7 @@ if (studioDialog) {
         { transform: 'none', opacity: 1 }
       ], { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
     }
+    if (keepSearchFocus) return;
     title.focus({ preventScroll: true });
     const scrollIfNeeded = () => { if (!detail.hidden && matchMedia('(max-width: 640px)').matches) detail.scrollIntoView({ block: 'nearest', behavior: smallMotion.matches ? 'instant' : 'smooth' }); };
     if (incoming) incoming.finished.then(scrollIfNeeded, () => {});
@@ -588,6 +598,7 @@ if (studioDialog) {
   }
   function dismiss() {
     if (!studioDialog.open || closeTimer) return;
+    clearTimeout(searchTimer);
     studioDialog.classList.remove('is-visible');
     closeTimer = setTimeout(() => { closeTimer = 0; studioDialog.close(); opener?.focus({ preventScroll: true }); }, smallMotion.matches && archive.hidden ? 100 : 260);
   }
@@ -595,7 +606,7 @@ if (studioDialog) {
     event.preventDefault(); openStudio(trigger.dataset.openStudio, trigger);
   });
   toggle.addEventListener('change', () => {
-    if (!toggle.checked) { search.value = ''; closeDocument(); }
+    if (!toggle.checked) { clearTimeout(searchTimer); search.value = ''; closeDocument(); }
     syncFolder();
   });
   openFolder.addEventListener('click', () => {
@@ -603,7 +614,28 @@ if (studioDialog) {
     toggle.focus({ preventScroll: true });
     toggle.click();
   });
-  search.addEventListener('input', syncFolder);
+  function queueReleaseSearch(event) {
+    clearTimeout(searchTimer);
+    syncFolder();
+    if (event.isComposing) return;
+    searchTimer = setTimeout(() => {
+      if (!studioDialog.open || !toggle.checked) return;
+      const { exact } = findReleases(search.value.trim().toLowerCase());
+      if (exact && selected !== exact) showRelease(exact, search, true);
+    }, 280);
+  }
+  search.addEventListener('input', queueReleaseSearch);
+  search.addEventListener('compositionend', queueReleaseSearch);
+  search.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || !toggle.checked) return;
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    const query = search.value.trim().toLowerCase();
+    if (!query) return;
+    const { exact, matches } = findReleases(query);
+    const entry = exact || (matches.length === 1 ? matches[0] : null);
+    if (entry) showRelease(entry, search);
+  });
   currentCard.addEventListener('click', () => showRelease(current, currentCard));
   pastCard.addEventListener('click', () => showHistory(pastCard));
   historyBack.addEventListener('click', () => showHistory(pastCard));

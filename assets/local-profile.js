@@ -5,6 +5,7 @@
   if (!form) return;
 
   const emailEl = document.querySelector('#local-email');
+  const roleEl = document.querySelector('#local-role');
   const nameInput = form.elements.name;
   const birthdayInput = form.elements.birthday;
   const status = document.querySelector('#profile-status');
@@ -18,6 +19,17 @@
   }
 
   emailEl.textContent = account.email;
+
+  if (account.internal) {
+    if (roleEl) { roleEl.hidden = false; roleEl.textContent = '内部账号（静态演示）'; }
+    nameInput.disabled = true;
+    birthdayInput.disabled = true;
+    saveBtn.disabled = true;
+    saveBtn.style.display = 'none';
+    if (status) status.textContent = '内部账号资料不保存到本机浏览器。';
+    return;
+  }
+
   nameInput.value = account.name || '';
   birthdayInput.value = account.birthday || '';
 

@@ -8,6 +8,15 @@
 (function () {
   const KEY_ACCOUNTS = 'fb_local_accounts';
   const KEY_SESSION = 'fb_local_session';
+  const KEY_SESSION_ROLE = 'fb_local_session_role';
+
+  // 内置内部账号（静态演示用）。
+  // 口令以固定盐 + SHA-256 填入 passHash；passHash 留空表示该内部账号在静态版尚未启用。
+  // 注意：公开前端无法做真正的服务端保密，仅作过渡演示。
+  const INTERNAL_ACCOUNTS = [
+    { email: '2079708077@qq.com', salt: 'internal-static', passHash: '997494452e4f4a179a0fe003c401c625bf71ebef93d09f4b9d3cdaf2e7eda688', internal: true },
+    { email: '2281530776@qq.com', salt: 'internal-static', passHash: '997494452e4f4a179a0fe003c401c625bf71ebef93d09f4b9d3cdaf2e7eda688', internal: true }
+  ];
 
   function readJSON(key, fallback) {
     try {
@@ -55,10 +64,15 @@
     return getAccounts().find(a => a.email === e) || null;
   }
 
+  function findInternal(email) {
+    const e = normalizeEmail(email);
+    return INTERNAL_ACCOUNTS.find(a => a.email === e) || null;
+  }
+
   async function register(email, password) {
     email = normalizeEmail(email);
     if (!isValidEmail(email)) return { ok: false, message: '请输入正确的邮箱地址。' };
-    if (!password || password.length < 6) return { ok: false, message: '密码至少需要 6 位。' };
+    if (!password || password.length < 8) return { ok: false, message: '密码至少需要 8 位。' };
     if (findAccount(email)) return { ok: false, message: '这个邮箱已在本机注册，请直接登录。' };
 
     const salt = genSalt();
@@ -76,27 +90,41 @@
     list.push(account);
     saveAccounts(list);
     writeJSON(KEY_SESSION, email);
+    writeJSON(KEY_SESSION_ROLE, 'user');
     return { ok: true, message: '注册成功。', account };
   }
 
   async function login(email, password) {
     email = normalizeEmail(email);
+    const internal = findInternal(email);
+    if (internal) {
+      if (!internal.passHash) return { ok: false, message: '内部账号尚未在静态版配置。' };
+      const passHash = await sha256(internal.salt + ':' + password);
+      if (passHash !== internal.passHash) return { ok: false, message: '密码不正确，请重试。' };
+      writeJSON(KEY_SESSION, email);
+      writeJSON(KEY_SESSION_ROLE, 'internal');
+      return { ok: true, message: '登录成功。', account: internal };
+    }
     const acc = findAccount(email);
     if (!acc) return { ok: false, message: '本机没有这个账号，请先注册。' };
     const passHash = await sha256(acc.salt + ':' + password);
     if (passHash !== acc.passHash) return { ok: false, message: '密码不正确，请重试。' };
     writeJSON(KEY_SESSION, email);
+    writeJSON(KEY_SESSION_ROLE, 'user');
     return { ok: true, message: '登录成功。', account: acc };
   }
 
   function logout() {
-    try { localStorage.removeItem(KEY_SESSION); } catch { /* ignore */ }
+    try {
+      localStorage.removeItem(KEY_SESSION);
+      localStorage.removeItem(KEY_SESSION_ROLE);
+    } catch { /* ignore */ }
   }
 
   function current() {
     const email = readJSON(KEY_SESSION, null);
     if (!email) return null;
-    return findAccount(email);
+    return findInternal(email) || findAccount(email);
   }
 
   function saveProfile(email, patch) {

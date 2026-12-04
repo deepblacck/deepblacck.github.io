@@ -1205,3 +1205,95 @@ html:has(.studio-dialog[open]) { overflow: hidden; }
 .roadmap-group--progress { grid-column:1/-1; }
 .studio-roadmap .roadmap-group--progress li { justify-content:space-between; }
 .roadmap-chip { flex:none; font-size:.72rem; font-weight:700; color:var(--archive-ink); border-radius:999px; padding:4px 8px; background:#8c72dc26; }
+
+    /* From Uiverse.io by chethan025 - https://uiverse.io/chethan025/tasty-gecko-98
+       MIT License, Copyright (c) chethan025 (Chethan) */
+    .sr-input[type="text"] {
+      display: block;
+      color: rgb(34, 34, 34);
+      background: linear-gradient(142.99deg, rgba(217, 217, 217, 0.63) 15.53%, rgba(243, 243, 243, 0.63) 88.19%);
+      box-shadow: 0px 12px 24px -1px rgba(0, 0, 0, 0.18);
+      border-color: rgba(7, 4, 14, 0);
+      border-radius: 50px;
+      block-size: 20px;
+      margin: 7px auto;
+      padding: 18px 15px;
+      outline: none;
+      text-align: center;
+      width: 200px;
+      transition: 0.5s;
+    }
+
+    .sr-input[type="text"]:hover {
+      width: 240px;
+    }
+
+    .sr-input[type="text"]:focus {
+      width: 280px;
+    }
+
+    /* From Uiverse.io by carlosepcc - https://uiverse.io/carlosepcc/heavy-emu-25
+       MIT License, Copyright (c) carlosepcc (Ing. Carlos Enrique) */
+    .ct-button {
+      cursor: pointer;
+      transition: all .15s ease;
+      background: #3b82f6;
+      color: #ffffff;
+      padding: .5rem 1.5rem;
+      border-radius: .5rem;
+      border: 0 solid #2563eb;
+      border-bottom-width: 4px;
+      font: inherit;
+      font-weight: 600;
+    }
+
+    .ct-button:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      border-bottom-width: 6px;
+    }
+
+    .ct-button:active {
+      border-bottom-width: 2px;
+      filter: brightness(.9);
+      transform: translateY(2px);
+    }
+
+/* Mount the reference controls without letting their sizing affect the surrounding grid. */
+.home-start.ct-button { display:inline-flex;align-items:center;justify-content:center;text-decoration:none; }
+.home-start.ct-button:focus-visible {outline:2px solid var(--text);outline-offset:3px;}
+#home.hero {width:100%;min-width:0;}
+#home :is(h1,.lead,.note,.uv-card-title,.uv-small-desc,.uv-card-detail,.gb-copy) {overflow-wrap:anywhere;}
+.studio-dialog :is(.release-detail,.roadmap-group,.release-search-results button,.archive-history button) {min-width:0;overflow-wrap:anywhere;}
+@media (max-width:860px) {
+  .page > header {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+  .page > header .nav {order:0;gap:6px 16px;align-items:center;}
+  .page > header .header-actions {display:grid;grid-template-columns:minmax(0,1fr) repeat(3,max-content);gap:8px;width:100%;margin:0;}
+  .header-actions .uv-radio-group {grid-column:1/-1;grid-row:1;width:100%;min-width:0;}
+  .header-actions .uv-radio-group label {min-width:0;flex:1 1 0;}
+  .header-actions .studio-motion {justify-self:start;max-width:100%;white-space:normal;}
+  .header-actions .studio-github {grid-column:2;width:40px;}
+  .header-actions .theme-switch {grid-column:3;}
+  .header-actions > .btn {grid-column:4;}
+}
+@media (max-width:420px) {
+  #home.hero {padding-inline:14px;}
+  #home.hero h1 {font-size:clamp(35px,11vw,48px);line-height:1.12;}
+  #home.hero .product-tagline {display:inline-block;font-size:.62em;}
+  .studio-roadmap li,.roadmap-group--progress li {flex-wrap:wrap;}
+}
+:root[data-studio-motion="reduced"] :is(.home-start.ct-button,.archive-search .sr-input[type="text"]) {transition:none;}
+
+/* Separate the search field from the tilted folder and its file-card stack. */
+.archive-folder { position:relative; }
+.archive-search:not([hidden]) { display:grid; place-items:center; position:absolute; inset:0 0 auto; height:40px; z-index:1; }
+.archive-search .search-icon { position:absolute; inset-inline-start:50%; top:50%; transform:translate(calc(-1 * var(--release-search-half, 80px) + 11px),-50%); color:#394660; pointer-events:none; transition:transform .5s; }
+.archive-search:hover { --release-search-half:89px; }
+.archive-search:focus-within { --release-search-half:96px; }
+.archive-search .sr-input[type="text"] {box-sizing:border-box;width:160px;height:38px;block-size:38px;margin:0;padding:0 11px 0 31px;border:1px solid #b5bed0;outline-offset:2px;background:#f1f4fa;color:#202a40;font:500 16px/1.2 system-ui,sans-serif;text-align:left;transition:width .5s,border-color .2s,box-shadow .2s;}
+.archive-search .sr-input[type="text"]:hover { width:178px; }
+.archive-search .sr-input[type="text"]:focus { width:192px; border-color:#658ade; }
+.archive-search .sr-input[type="text"]:focus-visible { outline:2px solid #87adff; }
+.archive-search .sr-input::placeholder {color:#515d73;opacity:1;}
+@media (max-width:640px) { .archive-search .sr-input[type="text"] {max-width:100%;} }
+:root[data-studio-motion="reduced"] .archive-search .search-icon {transition:none;}

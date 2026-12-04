@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="assets/site-theme.js?v=2026.12.4.0"></script>
+  <script src="assets/site-theme.js?v=2026.12.4.2"></script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
   <link rel="apple-touch-icon" href="assets/icon-128.png" />
   <title>FrameBloom</title>
@@ -389,11 +389,11 @@
     .site-stats { text-align: center; padding: 18px 16px 26px; font-size: 13px; color: var(--muted); }
     .site-stats #busuanzi_site_pv, .site-stats #busuanzi_site_uv { color: var(--text); font-weight: 600; }
   </style>
-  <link rel="stylesheet" href="assets/starfield.css?v=2026.12.4.0">
-  <link rel="stylesheet" href="assets/site-ui.css?v=2026.12.4.0">
+  <link rel="stylesheet" href="assets/starfield.css?v=2026.12.4.2">
+  <link rel="stylesheet" href="assets/site-ui.css?v=2026.12.4.2">
   <link rel="stylesheet" href="assets/studio-controls.css">
-  <link rel="stylesheet" href="assets/scenario.css?v=2026.12.4.0">
-  <script defer src="assets/site-ui.js?v=2026.12.4.0"></script>
+  <link rel="stylesheet" href="assets/scenario.css?v=2026.12.4.2">
+  <script defer src="assets/site-ui.js?v=2026.12.4.2"></script>
 </head>
 <body>
   <div class="bg" data-pointer-bg aria-hidden="true"><div class="sf-container" aria-hidden="true"><div class="sf-stars"></div><div class="sf-stars2"></div><div class="sf-stars3"></div></div><div class="theme-daywash"></div><div class="pointer-light"></div></div>
@@ -401,7 +401,7 @@
   <div class="page">
     <header>
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true"><img src="logo-main.png" alt="FrameBloom Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
+        <div class="brand-mark" aria-hidden="true"><img src="assets/logo-main.png" alt="FrameBloom Logo" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
         <span>FrameBloom</span>
       </div>
       <nav class="nav">
@@ -437,7 +437,7 @@
       </p>
 
       <div class="actions">
-        <a class="btn primary" href="download.html">开始</a>
+        <a class="ct-button home-start" href="download.html">开始</a>
         <div class="home-platforms">
         <div class="social-bar" role="group" aria-label="第三方平台链接">
       <button class="social-label social-trigger" type="button" aria-controls="social-links" aria-expanded="false"><span>第三方平台</span><span class="social-trigger-arrow" aria-hidden="true">↗</span></button>
@@ -517,6 +517,19 @@
     <div class="studio-dialog-bar"><h2 id="studio-dialog-title" data-dialog-title>版本公告</h2><button class="dialog-close" data-dialog-close type="button" aria-label="关闭" autofocus>×</button></div>
     <div class="studio-archive" data-archive>
       <div class="archive-folder" data-archive-folder>
+      <div class="archive-search" hidden>
+        <svg
+          class="search-icon" aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="搜索版本…" aria-label="搜索版本…" class="search-input sr-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+      </div>
         <div class="folder-card" data-original-folder>
     <input type="checkbox" class="folder-toggle" id="studio-folder-toggle" aria-label="打开公告文件夹" aria-controls="studio-folder-contents" /><label for="studio-folder-toggle" class="archive-lid-hit" aria-hidden="true"></label>
     <label class="hint-wrapper" for="studio-folder-toggle">
@@ -543,19 +556,6 @@
           fill="#0056b3"
         ></path>
       </svg>
-      <div class="folder-search">
-        <svg
-          class="search-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="white"
-          stroke-width="3"
-        >
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" placeholder="搜索版本…" aria-label="搜索版本…" class="search-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
-      </div>
       
       
       

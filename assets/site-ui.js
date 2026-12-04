@@ -403,6 +403,11 @@ if (platformGrid) {
 /* Release log: prepend a new YYYY.M.D.N entry for every recorded site update.
    When publishing, copy this shared script and stylesheet to github-pages/assets. */
 const studioReleases = [
+  {version:'2026.12.4.2',title:['公告搜索位置调整','Release search positioning','公告搜尋位置調整'],points:[
+    ['搜索框移到文件夹正上方并缩小，不再遮挡文件卡片。','Moved the compact search field above the folder so it no longer overlaps the release cards.','搜尋框移至資料夾正上方並縮小，不再遮擋版本卡片。'] ]},
+  {version:'2026.12.4.1',title:['手机语言布局与交互优化','Mobile layout and interaction update','手機語言版面與互動優化'],points:[
+    ['调整手机页头、长文案和弹窗换行，避免切换英文后挤出屏幕。','Updated the mobile header, text wrapping, and dialogs to fit after switching to English.','調整手機頁首、長文字與彈窗換行，避免切換英文後超出螢幕。'],
+    ['开始入口加入立体按压效果，公告加入圆角伸展搜索框。','Added a tactile Start button and an expanding rounded release search input.','開始入口加入立體按壓效果，公告加入圓角伸展搜尋框。'] ]},
   {version:'2026.12.4.0',title:['版本搜索直达公告','Open release notes by version','版本搜尋直達公告'],points:[
     ['输入完整版本号即可打开公告。支持大写 V、小写 v 或不加前缀。','Enter a full version number to open its release notes, with uppercase V, lowercase v, or no prefix.','輸入完整版本號即可開啟公告，支援大寫 V、小寫 v 或不加前綴。'] ]},
   {version:'2026.12.3.21',title:['反馈弹窗版式与对比度优化','Feedback layout and contrast','意見回饋版面與對比度優化'],points:[
@@ -481,7 +486,8 @@ if (studioDialog) {
   const detail = studioDialog.querySelector('[data-release-detail]');
   const folder = studioDialog.querySelector('[data-original-folder]');
   const toggle = folder.querySelector('.folder-toggle');
-  const search = folder.querySelector('.search-input');
+  const searchWrap = archive.querySelector('.archive-search');
+  const search = searchWrap.querySelector('.search-input');
   const results = studioDialog.querySelector('[data-release-results]');
   const hint = studioDialog.querySelector('[data-folder-hint]');
   const openFolder = studioDialog.querySelector('[data-open-folder]');
@@ -508,7 +514,7 @@ if (studioDialog) {
   function syncFolder() {
     const open = toggle.checked;
     const query = search.value.trim().toLowerCase();
-    search.tabIndex = open ? 0 : -1;
+    searchWrap.hidden = !open;
     hint.hidden = !open;
     openFolder.hidden = open;
     for (const file of files) {

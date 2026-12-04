@@ -56,3 +56,46 @@
 :is(.btn-primary,.profile-action,.profile-quiet) { transition: transform .26s cubic-bezier(.25,1.5,.5,1), background-color .18s ease, border-color .18s ease; }
 :is(.btn-primary,.profile-action,.profile-quiet):active:not(:disabled) { transform: scale(1.045,.94); }
 @media (prefers-reduced-motion: reduce) { .mc-slider,.mc-slider::before,:is(.btn-primary,.profile-action,.profile-quiet) { transition: none; } :is(.btn-primary,.profile-action,.profile-quiet):active:not(:disabled) { transform: none; } }
+
+/* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/rare-duck-10
+   MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) */
+.lk-input { display: none; }
+.lk-label {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(80, 80, 80);
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.lk-wrapper {
+  width: fit-content;
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-10deg);
+}
+.lk-shackle {
+  background-color: transparent;
+  height: 9px;
+  width: 14px;
+  border-top-right-radius: 10px;
+  border-top-left-radius: 10px;
+  border-top: 3px solid white;
+  border-left: 3px solid white;
+  border-right: 3px solid white;
+  transition: all 0.3s;
+}
+.lk-body { width: 15px; }
+#lk-lock:checked + .lk-label .lk-wrapper .lk-shackle {
+  transform: rotateY(150deg) translateX(3px);
+  transform-origin: right;
+}
+#lk-lock:checked + .lk-label { background-color: rgb(167, 71, 245); }
+.lk-label:active { transform: scale(0.9); }
+.lk-line { justify-content: flex-start; }

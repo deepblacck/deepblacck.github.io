@@ -147,6 +147,39 @@
     return currentUser;
   }
 
+  function sessionId() {
+    try {
+      let sid = localStorage.getItem('fb_sid');
+      if (!sid) {
+        sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem('fb_sid', sid);
+      }
+      return sid;
+    } catch { return ''; }
+  }
+
+  /* 埋点：login / download，失败静默，不影响主流程 */
+  async function track(event, meta) {
+    if (!configured()) return;
+    try {
+      await client().from('site_events').insert({
+        event,
+        platform: (meta && meta.platform) || '',
+        user_id: currentUser ? currentUser.id : null,
+        session_id: sessionId()
+      });
+    } catch { /* ignore */ }
+  }
+
+  /* 仅内部账号可调用；返回 { users, logins, downloads } 或 null */
+  async function getStats() {
+    if (!configured()) return null;
+    try {
+      const { data } = await client().rpc('site_stats');
+      return data || null;
+    } catch { return null; }
+  }
+
   window.LocalAuth = {
     init,
     register,
@@ -155,6 +188,8 @@
     current,
     saveProfile,
     configured,
-    normalizeEmail
+    normalizeEmail,
+    track,
+    getStats
   };
 })();

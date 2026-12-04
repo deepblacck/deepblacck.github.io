@@ -233,6 +233,14 @@
     <div class="input-wrap"><span class="icon">✉</span><strong id="local-email" style="padding:15px 0;flex:1;min-width:0;overflow-wrap:anywhere"></strong></div>
   </div>
   <p id="local-role" hidden style="color:#b49bff;font-size:13px;margin:-6px 0 12px"></p>
+  <div id="local-stats" hidden style="margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--field)">
+    <h2 style="font-size:15px;margin-bottom:12px">站点统计</h2>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)">
+      <span>注册用户 <strong id="stat-users" style="color:var(--text)">–</strong></span>
+      <span>登录次数 <strong id="stat-logins" style="color:var(--text)">–</strong></span>
+      <span>下载次数 <strong id="stat-downloads" style="color:var(--text)">–</strong></span>
+    </div>
+  </div>
   <div class="field">
     <label for="local-name">昵称</label>
     <div class="input-wrap"><input id="local-name" name="name" maxlength="40" placeholder="输入昵称"></div>

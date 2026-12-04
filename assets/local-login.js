@@ -96,6 +96,7 @@
         : await LocalAuth.login(email, password);
       if (!result.ok) { status.textContent = result.message; return; }
       if (result.needsConfirm) { status.textContent = result.message; return; }
+      void LocalAuth.track('login');
       location.assign('local-profile.html');
     } catch {
       status.textContent = '登录服务暂时不可用，请换用最新版浏览器或稍后重试。';

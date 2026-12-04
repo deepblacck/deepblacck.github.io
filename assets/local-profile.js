@@ -6,6 +6,10 @@
 
   const emailEl = document.querySelector('#local-email');
   const roleEl = document.querySelector('#local-role');
+  const statsEl = document.querySelector('#local-stats');
+  const statUsers = document.querySelector('#stat-users');
+  const statLogins = document.querySelector('#stat-logins');
+  const statDownloads = document.querySelector('#stat-downloads');
   const nameInput = form.elements.name;
   const birthdayInput = form.elements.birthday;
   const status = document.querySelector('#profile-status');
@@ -29,6 +33,15 @@
       saveBtn.disabled = true;
       saveBtn.style.display = 'none';
       if (status) status.textContent = '内部账号资料不可编辑。';
+      if (statsEl) {
+        statsEl.hidden = false;
+        const stats = await LocalAuth.getStats();
+        if (stats) {
+          if (statUsers) statUsers.textContent = stats.users ?? '–';
+          if (statLogins) statLogins.textContent = stats.logins ?? '–';
+          if (statDownloads) statDownloads.textContent = stats.downloads ?? '–';
+        }
+      }
       return;
     }
 

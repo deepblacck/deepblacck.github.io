@@ -1,6 +1,9 @@
 ﻿'use strict';
+/* 下载按钮埋点：上报云端 site_events（download），失败静默 */
 document.addEventListener('click', event => {
-  const link = event.target.closest('a');
-  const metric = link?.dataset.openStudio === 'releases' ? 'announcement' : link?.dataset.openStudio === 'roadmap' ? 'roadmap' : link?.getAttribute('href') === '/download' ? 'download' : null;
-  if (metric) void fetch('/api/metric',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:metric}),keepalive:true}).catch(()=>{});
+  const btn = event.target.closest('.platform-download');
+  if (!btn || !window.LocalAuth) return;
+  const card = btn.closest('[data-platform-card]');
+  const platform = (card && card.querySelector('.platform-name')?.textContent.trim()) || '';
+  void LocalAuth.track('download', { platform });
 });
